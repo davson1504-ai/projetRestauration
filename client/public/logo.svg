@@ -1,0 +1,34 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fond cercle terracotta -->
+  <circle cx="60" cy="60" r="58" fill="#E07A5F" opacity="0.15"/>
+  
+  <!-- Maison stylisée (Darna) -->
+  <path d="M60 25 L85 45 L85 80 L35 80 L35 45 Z" fill="#E07A5F" stroke="#3D5A80" stroke-width="2"/>
+  
+  <!-- Toit avec détails -->
+  <path d="M60 25 L85 45 L75 45 L60 33 L45 45 L35 45 Z" fill="#3D5A80"/>
+  
+  <!-- Porte -->
+  <rect x="52" y="60" width="16" height="20" rx="2" fill="#F2A950"/>
+  <circle cx="63" cy="70" r="1.5" fill="#3D5A80"/>
+  
+  <!-- Fenêtres -->
+  <rect x="42" y="52" width="10" height="10" rx="1" fill="#F4F1DE" stroke="#3D5A80" stroke-width="1.5"/>
+  <rect x="68" y="52" width="10" height="10" rx="1" fill="#F4F1DE" stroke="#3D5A80" stroke-width="1.5"/>
+  <line x1="47" y1="52" x2="47" y2="62" stroke="#3D5A80" stroke-width="1"/>
+  <line x1="42" y1="57" x2="52" y2="57" stroke="#3D5A80" stroke-width="1"/>
+  <line x1="73" y1="52" x2="73" y2="62" stroke="#3D5A80" stroke-width="1"/>
+  <line x1="68" y1="57" x2="78" y2="57" stroke="#3D5A80" stroke-width="1"/>
+  
+  <!-- Fumée (vapeur de cuisine) -->
+  <circle cx="72" cy="38" r="2" fill="#81B29A" opacity="0.6"/>
+  <circle cx="75" cy="33" r="2.5" fill="#81B29A" opacity="0.5"/>
+  <circle cx="78" cy="28" r="2" fill="#81B29A" opacity="0.4"/>
+  
+  <!-- Plat décoratif -->
+  <ellipse cx="60" cy="95" rx="20" ry="4" fill="#E07A5F" opacity="0.3"/>
+  <path d="M45 92 Q60 88 75 92" stroke="#F2A950" stroke-width="2" fill="none"/>
+  <circle cx="55" cy="90" r="2" fill="#F2A950"/>
+  <circle cx="60" cy="89" r="2" fill="#E07A5F"/>
+  <circle cx="65" cy="90" r="2" fill="#81B29A"/>
+</svg>
