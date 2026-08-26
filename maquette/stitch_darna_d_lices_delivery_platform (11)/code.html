@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Darna Délices - Gestion des Plats</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#341100",
+                        "tertiary-fixed": "#92f7c3",
+                        "surface-container-low": "#edf4ff",
+                        "on-surface-variant": "#57423d",
+                        "secondary": "#9d4300",
+                        "primary": "#a33d23",
+                        "surface-variant": "#d1e4fb",
+                        "on-secondary-fixed-variant": "#783200",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#c9dcf3",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#e8f2ff",
+                        "primary-container": "#e76f51",
+                        "primary-fixed": "#ffdad2",
+                        "on-background": "#091d2e",
+                        "outline-variant": "#dec0b9",
+                        "surface": "#f7f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary-container": "#590f00",
+                        "inverse-primary": "#ffb4a2",
+                        "on-primary-fixed-variant": "#83260e",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#ffb690",
+                        "on-tertiary-container": "#00331f",
+                        "tertiary-container": "#3da477",
+                        "background": "#f7f9ff",
+                        "surface-bright": "#f7f9ff",
+                        "primary-fixed-dim": "#ffb4a2",
+                        "inverse-surface": "#203243",
+                        "surface-container-high": "#d9eaff",
+                        "on-tertiary-fixed-variant": "#005235",
+                        "on-surface": "#091d2e",
+                        "on-secondary-container": "#662900",
+                        "surface-container-highest": "#d1e4fb",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#75daa8",
+                        "surface-tint": "#a33d23",
+                        "surface-container": "#e3efff",
+                        "on-primary-fixed": "#3c0700",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#006c48",
+                        "outline": "#8a716c",
+                        "secondary-container": "#ff843b",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#ffdbca"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "base": "8px",
+                        "gutter": "16px",
+                        "sidebar-width": "280px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-md": ["Work Sans"],
+                        "label-lg": ["Work Sans"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "title-lg": ["Work Sans"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "500" }],
+                        "display-lg": ["57px", { "lineHeight": "64px", "letterSpacing": "-0.25px", "fontWeight": "700" }],
+                        "title-lg": ["22px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- Modal: Ajouter un Nouveau Plat (Hidden by default, shown for prompt requirements) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-inverse-surface/50 backdrop-blur-sm shadow-[0_0_16px_rgba(0,0,0,0.2)]" id="new-dish-modal">
+<div class="bg-surface rounded-xl w-full max-w-4xl max-h-[921px] overflow-y-auto shadow-sm relative">
+<div class="sticky top-0 bg-surface z-10 border-b border-outline-variant px-6 py-4 flex justify-between items-center">
+<h2 class="font-title-lg text-title-lg text-on-surface">Ajouter un Nouveau Plat</h2>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors p-2 rounded-full hover:bg-surface-variant" onclick="document.getElementById('new-dish-modal').style.display='none'">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<form class="p-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Left: Image Upload -->
+<div class="flex flex-col gap-4">
+<label class="font-label-lg text-label-lg text-on-surface">Photo du Plat</label>
+<div class="border-2 border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center p-8 bg-surface-container-low h-64 hover:bg-surface-variant hover:border-outline cursor-pointer transition-colors group">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant mb-2 group-hover:text-primary transition-colors" data-icon="cloud_upload">cloud_upload</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-center">Glissez-déposez une image ici ou <span class="text-primary font-label-md">parcourez</span></p>
+<p class="font-label-md text-label-md text-on-surface-variant/70 mt-2">Format suggéré: JPG, PNG (Max 5MB)</p>
+</div>
+<div class="mt-4 border border-outline-variant rounded-xl p-4 bg-surface-container-low">
+<h4 class="font-label-lg text-label-lg text-on-surface mb-2">Aperçu</h4>
+<div class="w-full h-32 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="image">image</span>
+</div>
+</div>
+</div>
+<!-- Right: Inputs -->
+<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="plat-nom">Nom du Plat</label>
+<input class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" id="plat-nom" placeholder="Ex: Couscous Royal" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="plat-desc">Description</label>
+<textarea class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none" id="plat-desc" placeholder="Décrivez les ingrédients et la préparation..." rows="3"></textarea>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="plat-prix">Prix (DH)</label>
+<input class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" id="plat-prix" placeholder="Ex: 120" type="number"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-lg text-label-lg text-on-surface" for="plat-cat">Catégorie</label>
+<select class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none" id="plat-cat">
+<option>Sélectionner...</option>
+<option>Couscous</option>
+<option>Tajines</option>
+<option>Grillades</option>
+<option>Desserts</option>
+<option>Boissons</option>
+</select>
+</div>
+</div>
+<div class="flex items-center justify-between py-2 border-b border-outline-variant">
+<label class="font-label-lg text-label-lg text-on-surface">Statut: Disponible</label>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+</div>
+<!-- Options Section -->
+<div class="mt-2">
+<div class="flex justify-between items-center mb-2">
+<h4 class="font-label-lg text-label-lg text-on-surface">Options Supplémentaires</h4>
+<button class="text-primary hover:text-on-primary-container font-label-md flex items-center gap-1" type="button">
+<span class="material-symbols-outlined" data-icon="add" style="font-size: 16px;">add</span> Ajouter
+                                </button>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<input class="flex-1 bg-surface border border-outline-variant rounded-lg px-3 py-1 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm" placeholder="Nom (ex: Légumes supp.)" type="text"/>
+<input class="w-24 bg-surface border border-outline-variant rounded-lg px-3 py-1 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm" placeholder="Prix (DH)" type="number"/>
+<button class="text-error hover:text-on-error-container p-1 rounded-full hover:bg-error-container/20" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<input class="flex-1 bg-surface border border-outline-variant rounded-lg px-3 py-1 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm" placeholder="Nom (ex: Oignons caramélisés)" type="text"/>
+<input class="w-24 bg-surface border border-outline-variant rounded-lg px-3 py-1 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm" placeholder="Prix (DH)" type="number"/>
+<button class="text-error hover:text-on-error-container p-1 rounded-full hover:bg-error-container/20" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</form>
+<div class="sticky bottom-0 bg-surface border-t border-outline-variant px-6 py-4 flex justify-end gap-4 rounded-b-xl">
+<button class="px-6 py-2 rounded-xl font-label-lg text-label-lg text-primary border border-primary hover:bg-primary/5 transition-colors" onclick="document.getElementById('new-dish-modal').style.display='none'" type="button">
+                    Annuler
+                </button>
+<button class="px-6 py-2 rounded-xl font-label-lg text-label-lg text-on-primary bg-primary hover:bg-primary/90 transition-colors shadow-sm" type="button">
+                    Créer
+                </button>
+</div>
+</div>
+</div>
+<!-- SideNavBar -->
+<nav class="w-[280px] h-full fixed left-0 top-0 bg-[#2C3E50] border-r border-outline-variant shadow-sm flex flex-col py-base z-20 md:flex hidden">
+<div class="px-6 py-4 flex flex-col mb-8">
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">Darna Délices</h1>
+<p class="font-body-md text-body-md text-on-primary/70">Admin Portal</p>
+</div>
+<ul class="flex-1 flex flex-col gap-2 px-4">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary border-l-4 border-primary bg-primary/10 font-label-lg text-label-lg scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+                    Plats
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+                    Planning Menu
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+                    Commandes
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                    Paramètres
+                </a>
+</li>
+</ul>
+<div class="mt-auto px-4 pt-4 border-t border-white/10 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+                Mon Profil
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+                Déconnexion
+            </a>
+</div>
+</nav>
+<!-- TopAppBar & Main Content Wrapper -->
+<div class="ml-0 md:ml-[280px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 h-16 bg-surface border-b border-outline-variant shadow-sm flex justify-between items-center px-container-padding sticky z-10">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface p-2 rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-title-lg text-title-lg text-primary font-bold hidden md:block">Gestion des Plats</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-all p-2 rounded-full relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-variant border border-outline-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Admin avatar portrait. Professional modern corporate style. Headshot of a moroccan restaurant manager, soft warm lighting, shallow depth of field, high quality, neutral background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAD8Z1T597GUa9kshnNQJlQ7CCl38A-iTLtuVKAGHedY0kzYAkkpPuGHGdK661wWFGu199jR-aIOYHwtXtKdmVY4xiYURrBvkTFruKkrvhvKsSqBgfCeLEBiORWjOSXd14FxyCJPWyszkJNqNlFz6g_NnflREdgcanokGqxQDgKxz4vjhdqNzMWv6Oa6p5ewyu2HNCXlaEPhat68TIw5d0bQVnm5Ll2QIHt_UZmPRDw5tPkPGWQe8ty4Q"/>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-4 md:p-container-padding flex flex-col gap-6">
+<div class="md:hidden mb-2">
+<h1 class="font-title-lg text-title-lg text-primary font-bold">Gestion des Plats</h1>
+</div>
+<!-- Control Bar -->
+<div class="bg-surface rounded-xl p-4 shadow-sm border border-outline-variant flex flex-col md:flex-row gap-4 items-center justify-between z-0">
+<div class="flex flex-col md:flex-row gap-4 w-full md:w-auto flex-1">
+<!-- Search -->
+<div class="relative w-full md:max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded-full pl-10 pr-4 py-2 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Rechercher un plat..." type="text"/>
+</div>
+<!-- Filter -->
+<div class="relative w-full md:w-auto">
+<select class="w-full bg-surface-container-low border border-outline-variant rounded-full px-4 py-2 pr-10 font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none">
+<option value="">Toutes les catégories</option>
+<option value="couscous">Couscous</option>
+<option value="tajines">Tajines</option>
+<option value="grillades">Grillades</option>
+<option value="desserts">Desserts</option>
+<option value="boissons">Boissons</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+<!-- Action -->
+<button class="w-full md:w-auto bg-primary text-on-primary font-label-lg text-label-lg px-6 py-2.5 rounded-full hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-2" onclick="document.getElementById('new-dish-modal').style.display='flex'">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    Nouveau Plat
+                </button>
+</div>
+<!-- Dishes Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of a traditional Moroccan Couscous Royal. Served in a beautiful terracotta tagine dish. Fluffy semolina topped with tender lamb, chicken, merguez sausages, and vibrant stewed vegetables like carrots, zucchini, and chickpeas. Warm overhead lighting, rustic elegant modern aesthetic, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHib5OT7le2rEfVM3hT-eyNX8xgnO51jN9ZMtJ_Qml_Mk5DtUCiZwD6bCSuMaaPPx__iGV5dXaJIQ8NBOCNOpSqcC09AkN70EO6mG0nZw5-ADcR2v5DTuRiE9eT_zSuAxn27XR9OB7kwVWIa6rqsA-bxJnln3cZ_nWh6ag9yLWBvTXUVDWYfZabYQQlvwt0MHIZkJYmyTVbh3utVtJNeDZ_f7mBAl1aS1lKGPDdyPoUObTALV_r5YnxQ"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-md text-label-md text-on-surface">Disponible</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Couscous Royal</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Plats Chauds</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">120 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of a traditional Moroccan Lamb Tagine with Plums and Almonds (Tajine Mrouzia). Rich dark sauce, tender meat, caramelized plums topped with toasted sesame seeds and blanched almonds. Served in a conical clay tagine. Warm directional lighting, dark rustic modern aesthetic, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb8duMltsVPfkBvR4vrnUYjhXY9NjVWOrX6WZ-kq85LWl9KGlyIawI7CZ5xh31EgJfuM7huJJOaAW6IvKG1wXkd407AYCXJu4B7N1p5uE67V2VxGmFQGEFQEKaRaFysEqWJcf2m0i99_MUiPKRsPsAK-OuboMAMNt6tcVvpAykkvH61sIHwzccv-m-EGzjHhhOT70yGtww1cAv8mpYj1MM1znEkUS7QJdBhhQ68qepuJ8lCVkJLiBa6Q"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-md text-label-md text-on-surface">Disponible</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Tajine d'Agneau aux Pruneaux</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Tajines</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">150 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of a Moroccan Chicken Pastilla (Bstilla). A beautiful golden baked phyllo dough pie dusted elegantly with powdered sugar and cinnamon in a crisscross pattern. Placed on an artisanal ceramic plate. Soft natural light, high-end culinary presentation, modern moroccan aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6Dm3hHG4zB0Ds4J9xUJxwPkD2TWAmKcGWkZ19xO8k3rmRsV2EAsllHlxOg27as8PZXu2ZzMNPytiIbFAUd9BZFaFP1VB5JFV48cRPq31N3oowi-UP7pd9XryRR_2tQZu2sGllXE08Wk_CQbXxBJYdfsNfQLXjnxdDhdg75l7jT9eUQ4h-A-gFTvxazUxTyxCHmFEFdZP6PQ7REv7ipyKuQSXAHy8ijU0bPZPdbxNChAVoEIkdvtnwww"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<span class="font-label-md text-label-md text-on-surface">Rupture</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Pastilla au Poulet</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Entrées / Plats</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">90 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of a Moroccan Kefta Tagine with Eggs. Rich tomato sauce bubbling with meatballs, topped with sunny-side-up eggs sprinkled with fresh parsley and cumin. Served in a shallow terracotta tagine. Appetizing warm light, rustic modern culinary style, vibrant red and yellow colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEXlKTfg00XOA8EBCd79YF1r6A9XnftCe9_mCwJ8-MXYNUGwN_X0etlAJwgTOI8G7ZwQGSublFqW0GnkcIQ_D4UGixVhTJJ1cUZYpZsP9x27-_0ny4UIndxVRMjj9x-Yt3EB8mYEusk_aO7uvKKCUiIzO6NpJwMUYYoD781gm1m7V7PHlmhC1S4OI7IIb6oO06awVmVHOaEZkvJj4eXTXY2tRZp6IqvSOJcd3vWLLRYH3jrAA5oI_KpA"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-md text-label-md text-on-surface">Disponible</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Tajine Kefta aux Œufs</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Tajines</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">85 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of an assortment of Moroccan Briouates (crispy savory pastries shaped as triangles and cylinders). Served on a hammered brass tray lined with fresh mint leaves. Golden brown crispy texture, elegant modern presentation, warm appetizing lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9rOam0HxmG7nAkyW1I9FPXlHRgoje3K26nml85aIydUYp9edZFMchHiSiwdwXweJg2qyPFc-KIwb-xhfpH-cVbXUasiX09RCZ7OGCIzwoIxzjDOVax2XMJoTsP3vVdeMUgHZUdRQpVmDGHvaboOisvk-m4yTApN743UCnQrBgFq9j8Zcz77s4gsakDCXSLCeA4rf0HzqXB4ArW2ipKAgpStwTxb6F24VZqLjZIJgeWvn_iA3_wqgUbw"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-md text-label-md text-on-surface">Disponible</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Assortiment de Briouates</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Entrées</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">65 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+<div class="h-48 relative overflow-hidden bg-surface-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High quality food photography of a classic Moroccan Mint Tea set. A decorative silver teapot pouring steaming amber tea into colorful etched glass cups. Surrounded by small Moroccan sweets like gazelle horns on a silver tray. Soft dramatic lighting highlighting the steam, elegant modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_-iF8Z4gfKCLOVTR5Nse2Mkno_oLQd6C3CsQWJBUPbGYdYErZBaB3zao1Daoi5ygRKqWRIWPT76btAk2vPTDN8SPHq8aiq_lKt2ImzK8UNxVddS4SF8-zvmY15UwxUa697Iq3AVOV0i_AlXZIQ26Dj2lOguCluc3zuyqSpj6JeFkQlQ7_2Mmuy0QFUU-26EZK0-uXPfbXp95aNgCbXVzerAaZ7tEoR4ZgV8vJcznfyCcd-_qo1Ssvpg"/>
+<div class="absolute top-2 right-2 bg-surface/90 backdrop-blur-sm rounded-full px-3 py-1 flex items-center gap-1 shadow-sm">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-label-md text-label-md text-on-surface">Disponible</span>
+</div>
+</div>
+<div class="p-4 flex flex-col flex-1">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface font-semibold line-clamp-1">Thé à la Menthe &amp; Pâtisseries</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Boissons / Desserts</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary font-bold whitespace-nowrap">45 DH</span>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant flex justify-between items-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-tertiary"></div>
+</label>
+<div class="flex gap-2">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded-full hover:bg-surface-variant transition-colors" title="Modifier">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="text-on-surface-variant hover:text-error p-1 rounded-full hover:bg-surface-variant transition-colors" title="Supprimer">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

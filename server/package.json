@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node --watch server.js",
     "start": "node server.js",
-    "init-db": "node init-db.js",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "init-db": "node init-db-prisma.js",
     "migrate": "node migrate-settings.js",
     "verify": "node verify-setup.js"
   },
@@ -15,8 +17,8 @@
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
+    "@prisma/client": "^5.7.1",
     "bcrypt": "^5.1.1",
-    "better-sqlite3": "^13.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
@@ -26,5 +28,8 @@
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.7",
     "twilio": "^4.19.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.7.1"
   }
 }

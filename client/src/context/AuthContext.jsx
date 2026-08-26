@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const isAdmin = () => {
-    return user?.role === 'admin';
+    return user?.role === 'ADMIN' || user?.role === 'admin';
   };
 
   const isAuthenticated = () => {

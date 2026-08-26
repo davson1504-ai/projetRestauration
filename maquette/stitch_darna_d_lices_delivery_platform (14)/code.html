@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Paramètres Boutique - Darna Délices</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=Work+Sans:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed": "#341100",
+                      "tertiary-fixed": "#92f7c3",
+                      "surface-container-low": "#edf4ff",
+                      "on-surface-variant": "#57423d",
+                      "secondary": "#9d4300",
+                      "primary": "#a33d23",
+                      "surface-variant": "#d1e4fb",
+                      "on-secondary-fixed-variant": "#783200",
+                      "on-error": "#ffffff",
+                      "surface-dim": "#c9dcf3",
+                      "on-error-container": "#93000a",
+                      "inverse-on-surface": "#e8f2ff",
+                      "primary-container": "#e76f51",
+                      "primary-fixed": "#ffdad2",
+                      "on-background": "#091d2e",
+                      "outline-variant": "#dec0b9",
+                      "surface": "#f7f9ff",
+                      "on-tertiary-fixed": "#002113",
+                      "on-primary-container": "#590f00",
+                      "inverse-primary": "#ffb4a2",
+                      "on-primary-fixed-variant": "#83260e",
+                      "error-container": "#ffdad6",
+                      "secondary-fixed-dim": "#ffb690",
+                      "on-tertiary-container": "#00331f",
+                      "tertiary-container": "#3da477",
+                      "background": "#f7f9ff",
+                      "surface-bright": "#f7f9ff",
+                      "primary-fixed-dim": "#ffb4a2",
+                      "inverse-surface": "#203243",
+                      "surface-container-high": "#d9eaff",
+                      "on-tertiary-fixed-variant": "#005235",
+                      "on-surface": "#091d2e",
+                      "on-secondary-container": "#662900",
+                      "surface-container-highest": "#d1e4fb",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#75daa8",
+                      "surface-tint": "#a33d23",
+                      "surface-container": "#e3efff",
+                      "on-primary-fixed": "#3c0700",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary": "#ffffff",
+                      "tertiary": "#006c48",
+                      "outline": "#8a716c",
+                      "secondary-container": "#ff843b",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed": "#ffdbca"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "sidebar-collapsed": "80px",
+                      "container-padding": "24px",
+                      "base": "8px",
+                      "gutter": "16px",
+                      "sidebar-width": "280px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "label-md": [
+                              "Work Sans"
+                      ],
+                      "label-lg": [
+                              "Work Sans"
+                      ],
+                      "display-lg": [
+                              "Hanken Grotesk"
+                      ],
+                      "title-lg": [
+                              "Work Sans"
+                      ],
+                      "headline-md": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-lg": [
+                              "Hanken Grotesk"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.5px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-lg": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.1px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "57px",
+                              {
+                                      "lineHeight": "64px",
+                                      "letterSpacing": "-0.25px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "title-lg": [
+                              "22px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-md": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #a33d23;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #a33d23;
+        }
+        .toggle-checkbox {
+            right: 0;
+            z-index: 1;
+            border-color: #dec0b9;
+            transition: all 0.3s;
+        }
+        .toggle-label {
+            width: 3rem;
+            height: 1.5rem;
+            background-color: #dec0b9;
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .toggle-label::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-color: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .toggle-checkbox:checked + .toggle-label::after {
+            transform: translateX(1.5rem);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="w-[280px] h-full fixed left-0 top-0 bg-[#2C3E50] border-r border-outline-variant shadow-sm flex flex-col py-base z-20 md:flex hidden">
+<div class="px-container-padding py-gutter mb-gutter">
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">Darna Délices</h1>
+<p class="font-label-md text-label-md text-on-primary/70 mt-1">Admin Portal</p>
+</div>
+<nav class="flex-1 px-base space-y-1">
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+                Plats
+            </a>
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+                Planning Menu
+            </a>
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+                Commandes
+            </a>
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-primary border-l-4 border-primary bg-primary/10 transition-colors font-label-lg text-label-lg active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+                Paramètres
+            </a>
+</nav>
+<div class="mt-auto px-base border-t border-white/10 pt-base">
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+                Mon Profil
+            </a>
+<a class="flex items-center gap-gutter px-gutter py-3 rounded-lg text-on-surface-variant/70 hover:text-error hover:bg-error/10 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+                Déconnexion
+            </a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 h-16 bg-surface dark:bg-surface-dim border-b border-outline-variant shadow-sm flex justify-between items-center px-container-padding z-10 sticky">
+<div class="flex items-center gap-gutter">
+<button class="md:hidden p-2 rounded-full hover:bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h2 class="font-title-lg text-title-lg font-bold text-primary">Paramètres Boutique</h2>
+</div>
+<div class="flex items-center gap-gutter">
+<button class="p-2 rounded-full hover:bg-surface-container-high text-on-surface-variant transition-all active:opacity-80">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden border border-outline-variant flex-shrink-0">
+<img alt="Admin Avatar" class="w-full h-full object-cover" data-alt="A professional headshot of a restaurant manager in a modern, light-filled office. The lighting is soft and bright, emphasizing a clean, contemporary administrative environment. The color palette incorporates subtle warm tones and crisp whites, aligning with a premium corporate aesthetic. The mood is confident and welcoming." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8LRMC6zXYibqeO92WuEC_6JWzTzkbwl09uOHO1K2vsGtyF8tFgKfkH8oH4QhVbSqA49eM6F9PYLGE4D5qngNXoMUuEAzlUDGxvZkNFSn6oBqKsdaSt-R-uA1RxjR4SEMxw5Esg2a1nJ_kQ68OPSNyut0ctlZEhq-jGPA1kXoV1vtU3lGWfX4999O149_C9JckpdHAzN9exSJDt6QojZqArStG72AYbHUca2H3Mf6MlswOL4gniW2IHA"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 p-container-padding lg:p-8 bg-surface-bright flex flex-col gap-6 max-w-[1200px] w-full mx-auto mb-[80px]">
+<!-- Navigation Tabs -->
+<div class="border-b border-outline-variant flex overflow-x-auto no-scrollbar">
+<button class="px-6 py-4 font-label-lg text-label-lg font-bold text-primary border-b-2 border-primary whitespace-nowrap">
+                    Général
+                </button>
+<button class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Notifications
+                </button>
+<button class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Commandes
+                </button>
+<button class="px-6 py-4 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Services de livraison
+                </button>
+</div>
+<!-- Content Grid (Bento style) -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+<!-- Général Section -->
+<section class="xl:col-span-2 bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] border border-outline-variant p-6 flex flex-col gap-6">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="storefront">storefront</span>
+                            Informations Générales
+                        </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Gérez les informations de base de votre boutique.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="block font-label-md text-label-md text-on-surface">Nom de la Boutique</label>
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-md text-body-md text-on-surface" type="text" value="Darna Délices"/>
+</div>
+<div class="space-y-2">
+<label class="block font-label-md text-label-md text-on-surface">Téléphone</label>
+<input class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-md text-body-md text-on-surface" type="tel" value="+212 6 00 00 00 00"/>
+</div>
+<div class="md:col-span-2 space-y-2">
+<label class="block font-label-md text-label-md text-on-surface">Description</label>
+<textarea class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-md text-body-md text-on-surface resize-none" rows="3">Découvrez l'authenticité de la cuisine marocaine. Des plats préparés avec passion et tradition.</textarea>
+</div>
+<!-- Logo Upload (Simulated) -->
+<div class="md:col-span-2 space-y-2">
+<label class="block font-label-md text-label-md text-on-surface">Logo URL / Image</label>
+<div class="flex items-center gap-4 p-4 border-2 border-dashed border-outline-variant rounded-lg bg-surface-container-low">
+<div class="w-16 h-16 rounded-lg bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant text-3xl" data-icon="image">image</span>
+</div>
+<div class="flex-1">
+<input class="w-full px-4 py-2 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-md text-body-md text-on-surface text-sm mb-2" type="text" value="https://example.com/logo.png"/>
+<button class="px-4 py-2 bg-surface-container-high hover:bg-surface-variant text-on-surface rounded-lg font-label-md text-label-md transition-colors">
+                                        Parcourir...
+                                    </button>
+</div>
+</div>
+</div>
+<!-- Horaires -->
+<div class="md:col-span-2 pt-4 border-t border-outline-variant">
+<h4 class="font-label-lg text-label-lg text-on-surface mb-4">Horaires d'ouverture standards</h4>
+<div class="flex flex-wrap gap-4 items-center">
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md text-on-surface-variant">De</span>
+<input class="px-4 py-2 rounded-lg border border-outline-variant bg-surface focus:border-primary outline-none font-body-md text-body-md" type="time" value="09:00"/>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-body-md text-body-md text-on-surface-variant">À</span>
+<input class="px-4 py-2 rounded-lg border border-outline-variant bg-surface focus:border-primary outline-none font-body-md text-body-md" type="time" value="22:30"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Notifications Section (Side Panel) -->
+<section class="xl:col-span-1 flex flex-col gap-6">
+<!-- Email Sub-section -->
+<div class="bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] border border-outline-variant p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="mail">mail</span>
+                                    Email (SMTP)
+                                </h3>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" id="email-toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer" for="email-toggle"></label>
+</div>
+</div>
+<div class="space-y-4 mt-4 opacity-100 transition-opacity" id="email-settings">
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">Host</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" type="text" value="smtp.mailtrap.io"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">Port</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" type="text" value="2525"/>
+</div>
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">User</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" type="text" value="user_123"/>
+</div>
+</div>
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">App Key / Password</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" type="password" value="********"/>
+</div>
+<button class="w-full mt-2 px-4 py-2 bg-surface-container-high hover:bg-surface-variant text-on-surface rounded-lg font-label-md text-label-md border border-outline-variant transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="send">send</span>
+                                Tester l'envoi
+                            </button>
+</div>
+</div>
+<!-- WhatsApp Sub-section -->
+<div class="bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] border border-outline-variant p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[#25D366]" data-icon="chat">chat</span>
+                                    WhatsApp
+                                </h3>
+<p class="text-[11px] text-on-surface-variant mt-1">(via Twilio)</p>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none">
+<input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" id="wa-toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer" for="wa-toggle"></label>
+</div>
+</div>
+<div class="space-y-4 mt-4 opacity-50 pointer-events-none transition-opacity" id="wa-settings">
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">Account SID</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" placeholder="ACxxxxxxxxxxxx" type="text"/>
+</div>
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">Auth Token</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" placeholder="••••••••" type="password"/>
+</div>
+<div class="space-y-1">
+<label class="block font-label-md text-label-md text-on-surface-variant">Business Phone</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none" placeholder="+1234567890" type="text"/>
+</div>
+<button class="w-full mt-2 px-4 py-2 bg-surface-container-high hover:bg-surface-variant text-on-surface rounded-lg font-label-md text-label-md border border-outline-variant transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="sync">sync</span>
+                                Tester la connexion
+                            </button>
+</div>
+</div>
+</section>
+<!-- Note: In a real app, Commandes and Services would either be lower down or hidden behind tabs. I'll include a condensed version to satisfy the prompt requirements within the view. -->
+<section class="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
+<!-- Commandes -->
+<div class="bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] border border-outline-variant p-6">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="shopping_bag">shopping_bag</span>
+                            Règles de Commande
+                        </h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<label class="font-body-md text-body-md text-on-surface">Montant minimum (DH)</label>
+<input class="w-24 px-3 py-2 rounded-md border border-outline-variant bg-surface text-right focus:border-primary outline-none" type="number" value="50"/>
+</div>
+<div class="flex justify-between items-center">
+<label class="font-body-md text-body-md text-on-surface">Temps de prép. estimé</label>
+<select class="px-3 py-2 rounded-md border border-outline-variant bg-surface focus:border-primary outline-none">
+<option>15-30 min</option>
+<option selected="">30-45 min</option>
+<option>45-60 min</option>
+</select>
+</div>
+<div class="space-y-2 pt-2">
+<label class="block font-label-md text-label-md text-on-surface-variant">Message client après validation</label>
+<textarea class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface text-sm focus:border-primary outline-none resize-none" rows="2">Merci pour votre commande ! Nous la préparons avec soin.</textarea>
+</div>
+</div>
+</div>
+<!-- Services -->
+<div class="bg-white rounded-xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] border border-outline-variant p-6">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="local_shipping">local_shipping</span>
+                            Services de livraison
+                        </h3>
+<div class="space-y-4">
+<div class="flex gap-6">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 rounded text-primary focus:ring-primary border-outline-variant" type="checkbox"/>
+<span class="font-body-md text-on-surface">Livraison à domicile</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-5 h-5 rounded text-primary focus:ring-primary border-outline-variant" type="checkbox"/>
+<span class="font-body-md text-on-surface">À emporter (Pickup)</span>
+</label>
+</div>
+<div class="grid grid-cols-2 gap-4 pt-4 border-t border-outline-variant">
+<div class="space-y-2">
+<label class="block font-label-md text-label-md text-on-surface-variant">Frais de livraison (DH)</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface focus:border-primary outline-none" type="number" value="15"/>
+</div>
+<div class="space-y-2">
+<label class="block font-label-md text-label-md text-on-surface-variant">Rayon d'action (km)</label>
+<input class="w-full px-3 py-2 rounded-md border border-outline-variant bg-surface focus:border-primary outline-none" type="number" value="10"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 right-0 left-0 md:left-[280px] bg-white border-t border-outline-variant p-4 px-container-padding flex justify-end gap-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+<button class="px-6 py-2.5 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors">
+                Annuler
+            </button>
+<button class="px-6 py-2.5 rounded-lg bg-primary-container text-on-primary-container hover:opacity-90 font-label-lg text-label-lg font-bold transition-opacity shadow-sm flex items-center gap-2" onclick="showToast()">
+<span class="material-symbols-outlined text-[20px]" data-icon="save">save</span>
+                Enregistrer les modifications
+            </button>
+</div>
+</div>
+<!-- Toast Notification (Hidden by default) -->
+<div class="fixed bottom-24 left-1/2 transform -translate-x-1/2 md:translate-x-0 md:left-auto md:right-8 bg-[#3da477] text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50" id="toast">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+<span class="font-label-lg text-label-lg font-bold">Paramètres enregistrés avec succès !</span>
+</div>
+<script>
+        // Simple toggle logic for visual feedback
+        document.getElementById('wa-toggle').addEventListener('change', function(e) {
+            const settings = document.getElementById('wa-settings');
+            if(e.target.checked) {
+                settings.classList.remove('opacity-50', 'pointer-events-none');
+                settings.classList.add('opacity-100');
+            } else {
+                settings.classList.add('opacity-50', 'pointer-events-none');
+                settings.classList.remove('opacity-100');
+            }
+        });
+
+        document.getElementById('email-toggle').addEventListener('change', function(e) {
+            const settings = document.getElementById('email-settings');
+            if(e.target.checked) {
+                settings.classList.remove('opacity-50', 'pointer-events-none');
+                settings.classList.add('opacity-100');
+            } else {
+                settings.classList.add('opacity-50', 'pointer-events-none');
+                settings.classList.remove('opacity-100');
+            }
+        });
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+    </script>
+</body></html>

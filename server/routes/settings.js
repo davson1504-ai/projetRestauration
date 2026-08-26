@@ -1,12 +1,12 @@
 import express from 'express';
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 
 const router = express.Router();
 
 // Récupérer tous les paramètres publics de la boutique
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const settingsRows = db.prepare('SELECT key, value FROM settings').all();
+    const settingsRows = await prisma.setting.findMany();
     
     // Convertir en objet
     const settings = {};
@@ -22,11 +22,13 @@ router.get('/', (req, res) => {
 });
 
 // Récupérer un paramètre spécifique
-router.get('/:key', (req, res) => {
+router.get('/:key', async (req, res) => {
   try {
     const { key } = req.params;
     
-    const setting = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+    const setting = await prisma.setting.findUnique({
+      where: { key }
+    });
     
     if (!setting) {
       return res.status(404).json({ error: 'Paramètre non trouvé' });

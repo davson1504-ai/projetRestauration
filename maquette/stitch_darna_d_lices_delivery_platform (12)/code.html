@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Darna Délices - Planning Menu</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed": "#341100",
+                      "tertiary-fixed": "#92f7c3",
+                      "surface-container-low": "#edf4ff",
+                      "on-surface-variant": "#57423d",
+                      "secondary": "#9d4300",
+                      "primary": "#a33d23",
+                      "surface-variant": "#d1e4fb",
+                      "on-secondary-fixed-variant": "#783200",
+                      "on-error": "#ffffff",
+                      "surface-dim": "#c9dcf3",
+                      "on-error-container": "#93000a",
+                      "inverse-on-surface": "#e8f2ff",
+                      "primary-container": "#e76f51",
+                      "primary-fixed": "#ffdad2",
+                      "on-background": "#091d2e",
+                      "outline-variant": "#dec0b9",
+                      "surface": "#f7f9ff",
+                      "on-tertiary-fixed": "#002113",
+                      "on-primary-container": "#590f00",
+                      "inverse-primary": "#ffb4a2",
+                      "on-primary-fixed-variant": "#83260e",
+                      "error-container": "#ffdad6",
+                      "secondary-fixed-dim": "#ffb690",
+                      "on-tertiary-container": "#00331f",
+                      "tertiary-container": "#3da477",
+                      "background": "#f7f9ff",
+                      "surface-bright": "#f7f9ff",
+                      "primary-fixed-dim": "#ffb4a2",
+                      "inverse-surface": "#203243",
+                      "surface-container-high": "#d9eaff",
+                      "on-tertiary-fixed-variant": "#005235",
+                      "on-surface": "#091d2e",
+                      "on-secondary-container": "#662900",
+                      "surface-container-highest": "#d1e4fb",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#75daa8",
+                      "surface-tint": "#a33d23",
+                      "surface-container": "#e3efff",
+                      "on-primary-fixed": "#3c0700",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary": "#ffffff",
+                      "tertiary": "#006c48",
+                      "outline": "#8a716c",
+                      "secondary-container": "#ff843b",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed": "#ffdbca"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "sidebar-collapsed": "80px",
+                      "container-padding": "24px",
+                      "base": "8px",
+                      "gutter": "16px",
+                      "sidebar-width": "280px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "label-md": [
+                              "Work Sans"
+                      ],
+                      "label-lg": [
+                              "Work Sans"
+                      ],
+                      "display-lg": [
+                              "Hanken Grotesk"
+                      ],
+                      "title-lg": [
+                              "Work Sans"
+                      ],
+                      "headline-md": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-lg": [
+                              "Hanken Grotesk"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.5px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-lg": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.1px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "57px",
+                              {
+                                      "lineHeight": "64px",
+                                      "letterSpacing": "-0.25px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "title-lg": [
+                              "22px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-md": [
+                              "28px",
+                              {
+                                      "lineHeight": "36px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled-icon {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .drag-over {
+            border: 2px dashed #a33d23;
+            background-color: rgba(231, 111, 81, 0.1);
+        }
+        
+        /* Custom scrollbar for horizontal scrolling area */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md h-screen overflow-hidden flex">
+<!-- SideNavBar -->
+<aside class="w-[280px] h-full fixed left-0 top-0 bg-[#2C3E50] shadow-sm flex flex-col py-base border-r border-outline-variant z-20 hidden md:flex">
+<div class="px-gutter mb-8 pt-4">
+<div class="flex items-center gap-4">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="A sophisticated, high-end culinary logo design featuring a stylized terracotta tagine dish integrated with elegant, modern geometric shapes. The logo is presented against a rich navy blue background, embodying a corporate yet hospitable Moroccan restaurant brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwW4-ktpUyOQ0XwoDGs81UlTbY-K2wTm8W_lKvTPAF_y0646CoiMvSO5D5D1zMytIG8UjyPQ8d8M_uchkxxj-_I2hIZpAnIH6msCyLE1PBKN1AnoavC6JiLEHS47nuRHb_MBx1xV8T4y44-4qbcgZ04sKageqGKh4xPpFoKdwza4kI2ypcqHjxP8pnyfRS_rcTqk3YXrGLvrm7hSPRhqZd59ZDy_xWDgMAbWbmz2O_S36OXt-dEpi3ZA"/>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">Darna Délices</h1>
+<p class="font-label-md text-label-md text-on-surface-variant/70 text-on-primary/70">Admin Portal</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-base space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">restaurant_menu</span>
+                Plats
+            </a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-primary border-l-4 border-primary bg-primary/10 transition-colors font-label-lg text-label-lg active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined filled-icon text-primary">calendar_month</span>
+                Planning Menu
+            </a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+                Commandes
+            </a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Paramètres
+            </a>
+</nav>
+<div class="mt-auto px-base pb-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+                Mon Profil
+            </a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Déconnexion
+            </a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 ml-0 md:ml-[280px] flex flex-col h-screen overflow-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface docked full-width top-0 h-16 flex justify-between items-center px-container-padding shadow-sm z-10">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface-variant hover:bg-surface-container-high transition-all p-2 rounded-full">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="font-title-lg text-title-lg font-bold text-primary">Planning Menu</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64" placeholder="Rechercher..." type="text"/>
+</div>
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-all p-2 rounded-full relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<img alt="Admin Avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant shadow-sm" data-alt="A professional headshot of a restaurant manager in a modern, brightly lit office environment. The lighting is soft and flattering, emphasizing a crisp, clean corporate aesthetic suitable for a high-end Moroccan hospitality brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7SFGQ8HIbdZ8_dJ7pX8lpgjsY-iYeX5VlID2XkBaOUYSL8mi2QwK3N223huapH8abF6TzTqU2Cle-BAjAd9jrVviyxy-JoWloS1_Z-dEnYDQvZUHSemmgpSj8FZjOh9KHnhb5zYU6yyPaE3Zb03y49TV0BjySC39h-dQA1JduZ0yp84lAP9Z-GxAnvtXL89bpQ8ZnRh-U6bdoZ1Ic8AsYFLdy5W0NCGURCnI-7vW9fbMi4DBnY5wg8w"/>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 overflow-hidden flex flex-col p-container-padding bg-surface-bright gap-gutter">
+<!-- Toolbar -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-surface-container-low px-4 py-2 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-primary">calendar_today</span>
+<span class="font-label-lg text-label-lg font-bold">25 Août - 31 Août</span>
+</div>
+<button class="px-4 py-2 bg-surface border border-outline-variant rounded-lg text-label-lg font-label-lg hover:bg-surface-container-high transition-colors text-on-surface">
+                        Aujourd'hui
+                    </button>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-surface border border-outline-variant rounded-lg text-label-lg font-label-lg hover:bg-surface-container-high transition-colors flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+                        Copier menu précédent
+                    </button>
+<button class="px-4 py-2 bg-surface border border-outline-variant rounded-lg text-label-lg font-label-lg hover:bg-error/10 hover:text-error hover:border-error transition-colors flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-sm">restart_alt</span>
+                        Réinitialiser
+                    </button>
+</div>
+</div>
+<!-- Content Area (Grid + Sidebar) -->
+<div class="flex-1 flex gap-gutter overflow-hidden">
+<!-- Calendar Grid -->
+<div class="flex-1 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col overflow-hidden">
+<div class="grid grid-cols-7 border-b border-outline-variant bg-surface-container-low">
+<!-- Day Headers -->
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold text-primary">Lundi 25 Août</div>
+</div>
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold">Mardi 26 Août</div>
+</div>
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold">Mercredi 27 Août</div>
+</div>
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold">Jeudi 28 Août</div>
+</div>
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold">Vendredi 29 Août</div>
+</div>
+<div class="p-3 text-center border-r border-outline-variant last:border-r-0">
+<div class="font-label-lg text-label-lg font-bold">Samedi 30 Août</div>
+</div>
+<div class="p-3 text-center">
+<div class="font-label-lg text-label-lg font-bold text-on-surface-variant">Dimanche 31 Août</div>
+</div>
+</div>
+<!-- Grid Columns -->
+<div class="flex-1 grid grid-cols-7 overflow-y-auto">
+<!-- Column 1 (Lundi) -->
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px] bg-primary/5" id="col-mon">
+<!-- Programmed Dish Card -->
+<div class="bg-surface rounded-lg border border-outline-variant p-2 shadow-[0_1px_3px_rgba(0,0,0,0.05)] relative group">
+<button class="absolute top-1 right-1 w-6 h-6 bg-surface-container-high rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-error/20 hover:text-error text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+<img class="w-full h-20 object-cover rounded mb-2" data-alt="A beautifully plated traditional Moroccan Tagine with lamb and prunes, garnished with roasted almonds. The dish is presented on a rustic ceramic plate, illuminated by warm, natural light that highlights the rich terracotta tones and savory textures of the meal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByYd__ZxoXCb_HggqTpDxRGv0Y5q9646AO_O4g17hCpm3HFMd2Gc3Uo1B0CzUkjWa5LYt1Q6GVO8Lw3rYNa5GAmquq1OMOMctxj5u_lbqSUTSjB0JC6NtJ89e4eSe3LHHkb95oVofQuXqu2IT3lkqnkbcIy_Biw_NT3_XQ8Nysg73ErGbRkcEUeZdCvrp5g46w27doglAhL76vVJbytd5fB-0FZtkK3I6EJkjVhAHuwqM15dZ0Lxii3Q"/>
+<h4 class="font-label-md text-label-md font-bold truncate">Tagine d'Agneau</h4>
+<div class="flex justify-between items-center mt-1">
+<span class="text-[10px] bg-tertiary-container/20 text-on-tertiary-container px-2 py-0.5 rounded-full font-label-md">Plat Principal</span>
+</div>
+</div>
+<div class="bg-surface rounded-lg border border-outline-variant p-2 shadow-[0_1px_3px_rgba(0,0,0,0.05)] relative group">
+<button class="absolute top-1 right-1 w-6 h-6 bg-surface-container-high rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-error/20 hover:text-error text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+<img class="w-full h-20 object-cover rounded mb-2" data-alt="A vibrant, fresh Moroccan salad featuring finely chopped tomatoes, cucumbers, and herbs, served in an elegant white bowl. The bright natural lighting enhances the vivid reds and greens, set against a clean, modern tabletop surface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBygCGdWcJ-HgTsL5cAJ1mEu14AxYCtsW0ukboIwdutmKZQzoXXO8Gbsdtf5aQu6tZcKV7AtJNNvluGo3MDsiqFYOnsouMhXVQqP6Ex7bNo5uSksWNmT13H44uY68mZH3A4HDQQnt5_W5kiJC2xWCnnIT9_IIQtr2tkJtANAZhLJmZZ4clj6358alf2WeZcUViX7CoxuWjvnOctUldJtJpY4dYOp92wiMTpS1Arc6w4YYEbbejyXBlF-Q"/>
+<h4 class="font-label-md text-label-md font-bold truncate">Salade Marocaine</h4>
+<div class="flex justify-between items-center mt-1">
+<span class="text-[10px] bg-secondary-container/20 text-secondary px-2 py-0.5 rounded-full font-label-md">Entrée</span>
+</div>
+</div>
+<!-- Drop Zone Indicator -->
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<!-- Column 2 (Mardi) -->
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px]" id="col-tue">
+<div class="bg-surface rounded-lg border border-outline-variant p-2 shadow-[0_1px_3px_rgba(0,0,0,0.05)] relative group">
+<button class="absolute top-1 right-1 w-6 h-6 bg-surface-container-high rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-error/20 hover:text-error text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+<img class="w-full h-20 object-cover rounded mb-2" data-alt="A steaming bowl of traditional Harira soup, rich with lentils, chickpeas, and fresh cilantro, served with a side of dates. The presentation is modern and clean, with soft directional lighting emphasizing the warm, appetizing colors of the soup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr4AkkYs-uBHt9q_wAw8NBb9aIXrCJkjbYQHRx747_pYUsLdrLiNl3NGkfq7ZNRa9-9oeumsl0A3bD5YIJLVsy7CEYJsJkKmXfcu2EUJdS-jSkoAoM9PSJgrT-a14mZ96Ed1lmqD4ZoPwci9DKSQryVqS7vyv7A1l1zPyyFWvZgWTVJVo_53TELt1hwNgyVdRfTVXwCjgtD_mr1vSqFyjF6_V2kuXWBUfYFctYAOCFsCK5D71ozvfVDQ"/>
+<h4 class="font-label-md text-label-md font-bold truncate">Harira</h4>
+<div class="flex justify-between items-center mt-1">
+<span class="text-[10px] bg-secondary-container/20 text-secondary px-2 py-0.5 rounded-full font-label-md">Entrée</span>
+</div>
+</div>
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<!-- Column 3-7 (Empty state examples) -->
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px]">
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px]">
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px]">
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<div class="border-r border-outline-variant p-2 flex flex-col gap-2 min-h-[300px]">
+<div class="border-2 border-dashed border-outline-variant rounded-lg flex-1 flex flex-col items-center justify-center text-on-surface-variant/50 hover:bg-surface-container-low hover:border-primary/50 transition-colors p-4 text-center cursor-pointer">
+<span class="material-symbols-outlined mb-1">add_circle</span>
+<span class="font-label-md text-label-md">Glisser ici</span>
+</div>
+</div>
+<div class="p-2 flex flex-col gap-2 min-h-[300px] bg-surface-container-low/50">
+<!-- Weekend empty state -->
+<div class="flex-1 flex flex-col items-center justify-center text-on-surface-variant/40 p-4 text-center">
+<span class="material-symbols-outlined mb-2 text-3xl">restaurant</span>
+<span class="font-label-md text-label-md">Aucun service</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Plats Disponibles -->
+<div class="w-[320px] bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col overflow-hidden shrink-0 hidden lg:flex">
+<div class="p-4 border-b border-outline-variant bg-surface-container-low">
+<h3 class="font-title-lg text-title-lg font-bold mb-3">Plats Disponibles</h3>
+<div class="relative mb-3">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded-lg text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="Rechercher un plat..." type="text"/>
+</div>
+<!-- Categories Filter (Horizontal Scroll) -->
+<div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+<button class="px-3 py-1 bg-primary text-on-primary rounded-full font-label-md text-label-md whitespace-nowrap">Tous</button>
+<button class="px-3 py-1 bg-surface border border-outline-variant text-on-surface rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Entrées</button>
+<button class="px-3 py-1 bg-surface border border-outline-variant text-on-surface rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Plats</button>
+<button class="px-3 py-1 bg-surface border border-outline-variant text-on-surface rounded-full font-label-md text-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors">Desserts</button>
+</div>
+</div>
+<!-- Draggable Dishes List -->
+<div class="flex-1 overflow-y-auto p-3 flex flex-col gap-3 bg-surface-bright">
+<!-- Dish Item 1 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-grab flex items-center gap-3 group">
+<div class="text-on-surface-variant/30 cursor-grab px-1">
+<span class="material-symbols-outlined">drag_indicator</span>
+</div>
+<img class="w-16 h-16 object-cover rounded-lg border border-outline-variant/50" data-alt="A large, ornate platter of royal couscous featuring perfectly steamed semolina topped with an assortment of tender root vegetables, caramelized onions, and slow-cooked beef. The dish is styled in a bright, modern culinary setting with warm, inviting colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHkgwsIJZeFPyMNeDY_QVw_xBN3JWl11JUrKAumlnBgxx-hEu5KB1W8Rh8pj4K9RKbgac1_CmxckxEk9j_lVCDlo73MWJMGEPgq7hTBqiiAxZvb9F1c6Myok-lxjfNpgsr3Zb2WzVZ7MlB6P_kZ3g6yDTbzBrp8xIuv07K1k8SGVDe4qjZaPjbVfRlJUVLBsAY1bpNkUOCbqhrdrAt-wUubuyQEvdky6n4Rege0vN1RF6_ZgLIt4Re0Q"/>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg font-bold truncate">Couscous Royal</h4>
+<span class="text-[10px] bg-tertiary-container/20 text-on-tertiary-container px-2 py-0.5 rounded-full font-label-md inline-block mt-1">Plat Principal</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors shrink-0" title="Ajouter au menu">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Dish Item 2 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-grab flex items-center gap-3 group">
+<div class="text-on-surface-variant/30 cursor-grab px-1">
+<span class="material-symbols-outlined">drag_indicator</span>
+</div>
+<img class="w-16 h-16 object-cover rounded-lg border border-outline-variant/50" data-alt="Golden, crispy Pastilla filled with savory chicken, dusted with powdered sugar and a delicate pattern of cinnamon, served on an artisanal plate. The image captures the complex textures and high-end presentation suitable for a premium dining experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbHTA0hm-lVQEqXGcSAEvW1R6mYiVW84HGzve_8S-BEafQcsprE2dXqVPS1agoXbzEMYQmdqv62MjyPOclVuJ8aqmnsm2qT4GdyEboR-kmajRzqRJ_huVATpf8Y_UyU4a9BlSmH3JOF6hiAtDcbJASjfaUtTnB1zeUQCnYYZpjQr8xgxP6TqqijBq4b9qyGdt4FuOzmcmMw7FNXc6GL13mMHeGpDiClH6045SD9Bsm4At66X2URiGo9A"/>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg font-bold truncate">Pastilla Poulet</h4>
+<span class="text-[10px] bg-secondary-container/20 text-secondary px-2 py-0.5 rounded-full font-label-md inline-block mt-1">Entrée Chaude</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors shrink-0" title="Ajouter au menu">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Dish Item 3 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-grab flex items-center gap-3 group">
+<div class="text-on-surface-variant/30 cursor-grab px-1">
+<span class="material-symbols-outlined">drag_indicator</span>
+</div>
+<img class="w-16 h-16 object-cover rounded-lg border border-outline-variant/50" data-alt="A refreshing display of sliced oranges lightly sprinkled with cinnamon and orange blossom water, garnished with fresh mint leaves. The bright, high-key lighting creates a fresh, clean, and modern dessert aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKLpYSjNUFQvbwvG6g92T2p59S5UlgFHYf7nlpK8-SeyH_CkIZ2FQKarGM-3sdkysDmhxWz3MqMRZIzr_UKoziIlECtUzZQDfGcpb2mpLmL42wwqr_HfB7fxWjq3T3vMY088nW_W7NrOxC6o-toII-EaRUrX_6uETzZUtKYs48KJMygmk8a8vmICIntB8ouYx5jF0rtRId13PgYF0MpWzVYAfm0kkrk9ICSaRvx5dZMkjAgQEfWa14WA"/>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg font-bold truncate">Oranges à la Cannelle</h4>
+<span class="text-[10px] bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded-full font-label-md inline-block mt-1">Dessert</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors shrink-0" title="Ajouter au menu">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+<!-- Dish Item 4 -->
+<div class="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow cursor-grab flex items-center gap-3 group">
+<div class="text-on-surface-variant/30 cursor-grab px-1">
+<span class="material-symbols-outlined">drag_indicator</span>
+</div>
+<img class="w-16 h-16 object-cover rounded-lg border border-outline-variant/50" data-alt="A vibrant platter of Zaalouk, a Moroccan eggplant and tomato salad, served with fresh artisanal bread. The dish is presented on a minimalist table setting with warm, inviting lighting that highlights the rich, savory textures of the dip." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNQDUQUenyYYI85RHA-ooee5Ml_Png1jShfBdajK5yymaMdinJ7Q1Ah-fF7es1AutS6s18ppx3SI29Swo5748XtVkWKNb52Dr9VFsmCvkbrZR5ovRiBYuBDrSN4BrLdd3sOR3ehLPl6gMETWjmsz1Ya-_v1upSYxZlQn-pyJE-lSpVqmzf5p8Zq6u09GKzd6P6NFU-UXJtXKQtfuXIeXmRjhHeJCpGnv0dBTcIDnrqV4xVjBwAu82ypA"/>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg font-bold truncate">Zaalouk Aubergines</h4>
+<span class="text-[10px] bg-secondary-container/20 text-secondary px-2 py-0.5 rounded-full font-label-md inline-block mt-1">Entrée Froide</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors shrink-0" title="Ajouter au menu">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

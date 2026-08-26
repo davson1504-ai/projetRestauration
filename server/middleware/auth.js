@@ -1,8 +1,8 @@
 import { verifyToken } from '../utils/jwt.js';
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 
 // Middleware pour vérifier l'authentification
-export function authenticate(req, res, next) {
+export async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
   
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -16,16 +16,24 @@ export function authenticate(req, res, next) {
     return res.status(401).json({ error: 'Token expiré ou invalide' });
   }
   
-  // Récupérer l'utilisateur depuis la base de données
-  const user = db.prepare('SELECT id, phone, first_name, last_name, role FROM users WHERE id = ?').get(payload.userId);
-  
-  if (!user) {
-    return res.status(401).json({ error: 'Utilisateur non trouvé' });
+  try {
+    // Récupérer l'utilisateur depuis PostgreSQL via Prisma
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, phone: true, first_name: true, last_name: true, role: true }
+    });
+    
+    if (!user) {
+      return res.status(401).json({ error: 'Utilisateur non trouvé' });
+    }
+    
+    // Ajouter l'utilisateur à la requête
+    req.user = user;
+    next();
+  } catch (error) {
+    console.error('Erreur authentification:', error);
+    res.status(500).json({ error: 'Erreur lors de la vérification de l\'authentification' });
   }
-  
-  // Ajouter l'utilisateur à la requête
-  req.user = user;
-  next();
 }
 
 // Middleware pour vérifier le rôle admin

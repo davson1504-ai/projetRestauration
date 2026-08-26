@@ -44,17 +44,15 @@ function App() {
         <CartProvider>
           <Routes>
             {/* Routes publiques avec Layout */}
-            <Route element={<Layout><Routes><Route path="*" element={null} /></Routes></Layout>}>
-              <Route path="/" element={<Home />} />
-              <Route path="/menu" element={<Menu />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/menu-du-jour" element={<MenuOfTheDay />} />
-              <Route path="/commander" element={<Checkout />} />
-              <Route path="/commande-confirmee" element={<OrderConfirmation />} />
-              <Route path="/mes-commandes" element={<MyOrders />} />
-            </Route>
+            <Route path="/" element={<Layout><Home /></Layout>} />
+            <Route path="/menu" element={<Layout><Menu /></Layout>} />
+            <Route path="/contact" element={<Layout><Contact /></Layout>} />
+            <Route path="/login" element={<Layout><Login /></Layout>} />
+            <Route path="/register" element={<Layout><Register /></Layout>} />
+            <Route path="/menu-du-jour" element={<Layout><MenuOfTheDay /></Layout>} />
+            <Route path="/commander" element={<Layout><Checkout /></Layout>} />
+            <Route path="/commande-confirmee" element={<Layout><OrderConfirmation /></Layout>} />
+            <Route path="/mes-commandes" element={<Layout><MyOrders /></Layout>} />
 
             {/* Routes admin avec AdminLayout */}
             <Route path="/admin/*" element={

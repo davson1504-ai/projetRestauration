@@ -1,44 +1,42 @@
 import React, { useEffect, useState } from 'react';
-import { settingsAPI, adminSettingsAPI } from '../../services/api';
+import { adminSettingsAPI } from '../../services/api';
 
 const Settings = () => {
+  const [activeTab, setActiveTab] = useState('general');
   const [settings, setSettings] = useState({
-    shop_name: '',
-    shop_description: '',
-    shop_phone: '',
-    shop_address: '',
-    whatsapp_number: '',
-    opening_time: '',
-    closing_time: '',
-    is_open_override: '', // 'open', 'closed', ou '' (auto)
-    currency: 'DH', // DH ou FCFA
-    delivery_info: '',
-    min_order_cents: ''
+    shop_name: 'Darna Délices',
+    shop_phone: '+212 6 00 00 00 00',
+    shop_description: 'Découvrez l\'authenticité de la cuisine marocaine. Des plats préparés avec passion et tradition.',
+    shop_logo: 'https://example.com/logo.png',
+    opening_time: '09:00 AM',
+    closing_time: '10:30 PM',
+    email_host: 'smtp.mailtrap.io',
+    email_port: '2525',
+    email_user: 'user_123',
+    email_password: '•••••••••',
+    email_enabled: true,
+    whatsapp_enabled: true,
+    whatsapp_account: 'ACxxxxxxxxxxxxxxxx',
+    whatsapp_token: '•••••••••',
+    whatsapp_business_phone: '+1234567890',
+    min_order_amount: '50',
+    prep_time_estimate: '30-45 min',
+    success_message: 'Merci pour votre commande ! Nous la préparons avec soin.',
+    delivery_enabled: true,
+    pickup_enabled: true,
+    delivery_fee: '15',
+    delivery_radius: '10'
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const fetchSettings = async () => {
-    try {
-      const response = await settingsAPI.getAll();
-      setSettings(response.data);
-    } catch (err) {
-      console.error('Erreur:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
     setSettings({
       ...settings,
-      [e.target.name]: e.target.value
+      [name]: type === 'checkbox' ? checked : value
     });
     setSuccess('');
     setError('');
@@ -46,13 +44,13 @@ const Settings = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
     setError('');
     setSuccess('');
-    setSaving(true);
 
     try {
       await adminSettingsAPI.update(settings);
-      setSuccess('Paramètres enregistrés avec succès !');
+      setSuccess('✅ Paramètres enregistrés avec succès !');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.error || 'Erreur lors de l\'enregistrement');
@@ -61,282 +59,444 @@ const Settings = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="text-center py-16">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-terracotta border-t-transparent"></div>
-      </div>
-    );
-  }
+  const tabs = [
+    { id: 'general', label: 'Général', icon: '🏪' },
+    { id: 'notifications', label: 'Notifications', icon: '📧' },
+    { id: 'orders', label: 'Commandes', icon: '📦' },
+    { id: 'delivery', label: 'Services de livraison', icon: '🚚' }
+  ];
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-navy mb-6">Paramètres de la Boutique</h2>
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-terracotta mb-1">Paramètres Boutique</h1>
+      </div>
 
+      {/* Tabs */}
+      <div className="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div className="flex border-b border-gray-200">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 py-4 px-6 text-center font-medium transition-all ${
+                activeTab === tab.id
+                  ? 'border-b-2 border-terracotta text-terracotta bg-terracotta bg-opacity-5'
+                  : 'text-gray-600 hover:text-navy'
+              }`}
+            >
+              <span className="text-lg mr-2">{tab.icon}</span>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Messages */}
+      {success && (
+        <div className="bg-green-50 border-l-4 border-green-500 text-green-700 px-6 py-4 rounded-lg mb-6">
+          {success}
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-lg mb-6">
+          ❌ {error}
+        </div>
+      )}
+
+      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
-        {success && (
-          <div className="bg-green-50 border-2 border-green-200 text-green-700 px-4 py-3 rounded-lg">
-            ✅ {success}
-          </div>
-        )}
 
-        {error && (
-          <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-lg">
-            {error}
-          </div>
-        )}
+        {/* ONGLET: GÉNÉRAL */}
+        {activeTab === 'general' && (
+          <div className="space-y-6">
+            {/* Section: Informations Générales */}
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <h3 className="text-lg font-bold text-navy mb-4 flex items-center">
+                <span className="text-2xl mr-3">📋</span>
+                Informations Générales
+              </h3>
+              <p className="text-gray-600 text-sm mb-6">Gérez les informations de base de votre boutique.</p>
+              
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Nom de la Boutique</label>
+                  <input
+                    type="text"
+                    name="shop_name"
+                    value={settings.shop_name}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="Darna Délices"
+                  />
+                </div>
 
-        {/* Informations générales */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h3 className="text-xl font-bold text-navy mb-4">🏡 Informations générales</h3>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Nom de la boutique
-              </label>
-              <input
-                type="text"
-                name="shop_name"
-                value={settings.shop_name}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="Darna Délices"
-              />
-            </div>
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Téléphone</label>
+                  <input
+                    type="tel"
+                    name="shop_phone"
+                    value={settings.shop_phone}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="+212 6 00 00 00 00"
+                  />
+                </div>
+              </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Description
-              </label>
-              <textarea
-                name="shop_description"
-                value={settings.shop_description}
-                onChange={handleChange}
-                className="input-field"
-                rows="2"
-                placeholder="Plats faits maison marocains authentiques"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Adresse
-              </label>
-              <input
-                type="text"
-                name="shop_address"
-                value={settings.shop_address}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="Casablanca, Maroc"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Contact */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h3 className="text-xl font-bold text-navy mb-4">📱 Contact</h3>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Téléphone de la boutique
-              </label>
-              <input
-                type="tel"
-                name="shop_phone"
-                value={settings.shop_phone}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="+212600000001"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Numéro WhatsApp (pour les commandes)
-              </label>
-              <input
-                type="tel"
-                name="whatsapp_number"
-                value={settings.whatsapp_number}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="+212600000001"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Les clients enverront leurs commandes à ce numéro
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Horaires */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h3 className="text-xl font-bold text-navy mb-4">🕒 Horaires</h3>
-          
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-semibold text-navy mb-2">
-                  Heure d'ouverture
-                </label>
-                <input
-                  type="time"
-                  name="opening_time"
-                  value={settings.opening_time}
+              <div className="mt-6">
+                <label className="block text-sm font-semibold text-navy mb-2">Description</label>
+                <textarea
+                  name="shop_description"
+                  value={settings.shop_description}
                   onChange={handleChange}
-                  className="input-field"
+                  className="input-field w-full"
+                  rows="3"
+                  placeholder="Décrivez votre boutique..."
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-navy mb-2">
-                  Heure de fermeture
+              <div className="mt-6">
+                <label className="block text-sm font-semibold text-navy mb-2">Logo URL / Image</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors">
+                  <div className="text-4xl mb-2">🖼️</div>
+                  <input
+                    type="text"
+                    name="shop_logo"
+                    value={settings.shop_logo}
+                    onChange={handleChange}
+                    className="input-field w-full text-center"
+                    placeholder="https://example.com/logo.png"
+                  />
+                  <button type="button" className="text-sm text-terracotta font-semibold mt-2 hover:underline">
+                    Parcourir...
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Section: Horaires */}
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <h3 className="text-lg font-bold text-navy mb-4 flex items-center">
+                <span className="text-2xl mr-3">🕒</span>
+                Horaires d'ouverture standards
+              </h3>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">De</label>
+                  <input
+                    type="time"
+                    name="opening_time"
+                    value={settings.opening_time}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">À</label>
+                  <input
+                    type="time"
+                    name="closing_time"
+                    value={settings.closing_time}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ONGLET: NOTIFICATIONS */}
+        {activeTab === 'notifications' && (
+          <div className="space-y-6">
+            {/* Section: Email SMTP */}
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-navy flex items-center">
+                  <span className="text-2xl mr-3">📧</span>
+                  Email (SMTP)
+                </h3>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="email_enabled"
+                    checked={settings.email_enabled}
+                    onChange={handleChange}
+                    className="w-5 h-5 rounded"
+                  />
+                  <span className="text-sm font-semibold text-navy">
+                    {settings.email_enabled ? '✅ Activé' : '❌ Désactivé'}
+                  </span>
                 </label>
-                <input
-                  type="time"
-                  name="closing_time"
-                  value={settings.closing_time}
-                  onChange={handleChange}
-                  className="input-field"
-                />
               </div>
+
+              {settings.email_enabled && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-navy mb-2">Host</label>
+                    <input
+                      type="text"
+                      name="email_host"
+                      value={settings.email_host}
+                      onChange={handleChange}
+                      className="input-field w-full"
+                      placeholder="smtp.mailtrap.io"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-semibold text-navy mb-2">Port</label>
+                      <input
+                        type="text"
+                        name="email_port"
+                        value={settings.email_port}
+                        onChange={handleChange}
+                        className="input-field w-full"
+                        placeholder="2525"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-navy mb-2">User</label>
+                      <input
+                        type="text"
+                        name="email_user"
+                        value={settings.email_user}
+                        onChange={handleChange}
+                        className="input-field w-full"
+                        placeholder="user_123"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-navy mb-2">App Key / Password</label>
+                    <input
+                      type="password"
+                      name="email_password"
+                      value={settings.email_password}
+                      onChange={handleChange}
+                      className="input-field w-full"
+                      placeholder="••••••••"
+                    />
+                  </div>
+
+                  <button type="button" className="w-full bg-blue-100 text-blue-700 py-2 px-4 rounded-lg font-medium text-sm hover:bg-blue-200 transition-colors">
+                    ▶ Tester l'envoi
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* Toggle ouverture manuelle */}
-            <div className="bg-cream rounded-lg p-4">
-              <label className="block text-sm font-semibold text-navy mb-3">
-                🎛️ Statut d'ouverture manuel (override)
-              </label>
-              <div className="flex space-x-3">
-                <button
-                  type="button"
-                  onClick={() => handleChange({ target: { name: 'is_open_override', value: '' } })}
-                  className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
-                    settings.is_open_override === '' || !settings.is_open_override
-                      ? 'bg-navy text-white shadow-md'
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  ⚙️ Automatique
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleChange({ target: { name: 'is_open_override', value: 'open' } })}
-                  className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
-                    settings.is_open_override === 'open'
-                      ? 'bg-green-500 text-white shadow-md'
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  ✅ Forcer Ouvert
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleChange({ target: { name: 'is_open_override', value: 'closed' } })}
-                  className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all ${
-                    settings.is_open_override === 'closed'
-                      ? 'bg-red-500 text-white shadow-md'
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  ❌ Forcer Fermé
-                </button>
+            {/* Section: WhatsApp */}
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-navy flex items-center">
+                  <span className="text-2xl mr-3">💬</span>
+                  WhatsApp
+                </h3>
+                <span className="text-xs text-gray-600">(Via Twilio)</span>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="whatsapp_enabled"
+                    checked={settings.whatsapp_enabled}
+                    onChange={handleChange}
+                    className="w-5 h-5 rounded"
+                  />
+                  <span className="text-sm font-semibold text-navy">
+                    {settings.whatsapp_enabled ? '✅' : '❌'}
+                  </span>
+                </label>
               </div>
-              <p className="text-xs text-gray-600 mt-2">
-                {settings.is_open_override === 'open' && '🟢 Le restaurant sera affiché comme OUVERT en permanence'}
-                {settings.is_open_override === 'closed' && '🔴 Le restaurant sera affiché comme FERMÉ en permanence'}
-                {(!settings.is_open_override || settings.is_open_override === '') && 
-                  '⚪ Le statut sera calculé automatiquement selon les horaires'}
-              </p>
+
+              {settings.whatsapp_enabled && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-semibold text-navy mb-2">Account SID</label>
+                    <input
+                      type="text"
+                      name="whatsapp_account"
+                      value={settings.whatsapp_account}
+                      onChange={handleChange}
+                      className="input-field w-full"
+                      placeholder="ACxxxxxxxxxxxxxxxx"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-navy mb-2">Auth Token</label>
+                    <input
+                      type="password"
+                      name="whatsapp_token"
+                      value={settings.whatsapp_token}
+                      onChange={handleChange}
+                      className="input-field w-full"
+                      placeholder="••••••••"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-navy mb-2">Business Phone</label>
+                    <input
+                      type="tel"
+                      name="whatsapp_business_phone"
+                      value={settings.whatsapp_business_phone}
+                      onChange={handleChange}
+                      className="input-field w-full"
+                      placeholder="+1234567890"
+                    />
+                  </div>
+
+                  <button type="button" className="w-full bg-green-100 text-green-700 py-2 px-4 rounded-lg font-medium text-sm hover:bg-green-200 transition-colors">
+                    ⚡ Tester la connexion
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Livraison */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h3 className="text-xl font-bold text-navy mb-4">🚚 Livraison & Commandes</h3>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Devise
-              </label>
-              <select
-                name="currency"
-                value={settings.currency || 'DH'}
-                onChange={handleChange}
-                className="input-field"
-              >
-                <option value="DH">Dirham marocain (DH)</option>
-                <option value="FCFA">Franc CFA (FCFA)</option>
-                <option value="€">Euro (€)</option>
-                <option value="$">Dollar ($)</option>
-              </select>
-              <p className="text-xs text-gray-500 mt-1">
-                Cette devise sera affichée sur tout le site
-              </p>
-            </div>
+        {/* ONGLET: COMMANDES */}
+        {activeTab === 'orders' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <h3 className="text-lg font-bold text-navy mb-4 flex items-center">
+                <span className="text-2xl mr-3">📦</span>
+                Paramètres des Commandes
+              </h3>
 
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Informations de livraison
-              </label>
-              <textarea
-                name="delivery_info"
-                value={settings.delivery_info}
-                onChange={handleChange}
-                className="input-field"
-                rows="2"
-                placeholder="Livraison disponible dans un rayon de 5 km"
-              />
-            </div>
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Montant minimum (DH)</label>
+                  <input
+                    type="number"
+                    name="min_order_amount"
+                    value={settings.min_order_amount}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="50"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-navy mb-2">
-                Commande minimum (centimes)
-              </label>
-              <input
-                type="number"
-                name="min_order_cents"
-                value={settings.min_order_cents}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="5000"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                {settings.min_order_cents 
-                  ? `${(settings.min_order_cents / 100).toFixed(2)} ${settings.currency || 'DH'}` 
-                  : `Exemple : 5000 = 50,00 ${settings.currency || 'DH'}`}
-              </p>
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Temps de prép. estimé</label>
+                  <input
+                    type="text"
+                    name="prep_time_estimate"
+                    value={settings.prep_time_estimate}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="30-45 min"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Message client après validation</label>
+                  <textarea
+                    name="success_message"
+                    value={settings.success_message}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    rows="3"
+                    placeholder="Merci pour votre commande ! Nous la préparons avec soin."
+                  />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Bouton enregistrer */}
-        <div className="flex justify-end">
+        {/* ONGLET: SERVICES DE LIVRAISON */}
+        {activeTab === 'delivery' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-xl shadow-md p-6">
+              <h3 className="text-lg font-bold text-navy mb-4 flex items-center">
+                <span className="text-2xl mr-3">🚚</span>
+                Services de Livraison
+              </h3>
+
+              <div className="space-y-6">
+                <div>
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="delivery_enabled"
+                      checked={settings.delivery_enabled}
+                      onChange={handleChange}
+                      className="w-5 h-5 rounded"
+                    />
+                    <span className="font-semibold text-navy">Livraison à domicile</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="pickup_enabled"
+                      checked={settings.pickup_enabled}
+                      onChange={handleChange}
+                      className="w-5 h-5 rounded"
+                    />
+                    <span className="font-semibold text-navy">À emporter (Pickup)</span>
+                  </label>
+                </div>
+
+                <hr className="my-4" />
+
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Frais de livraison (DH)</label>
+                  <input
+                    type="number"
+                    name="delivery_fee"
+                    value={settings.delivery_fee}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="15"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-2">Rayon d'action (km)</label>
+                  <input
+                    type="number"
+                    name="delivery_radius"
+                    value={settings.delivery_radius}
+                    onChange={handleChange}
+                    className="input-field w-full"
+                    placeholder="10"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Boutons d'action */}
+        <div className="flex gap-3 justify-end bg-white rounded-xl shadow-md p-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab('general')}
+            className="btn-outline"
+          >
+            Annuler
+          </button>
           <button
             type="submit"
             disabled={saving}
             className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? 'Enregistrement...' : '💾 Enregistrer les modifications'}
+            {saving ? '⏳ Enregistrement...' : '💾 Enregistrer les modifications'}
           </button>
         </div>
       </form>
-
-      {/* Info */}
-      <div className="mt-6 bg-cream rounded-lg p-4 text-sm text-gray-700">
-        <p className="font-semibold mb-2">💡 Ces paramètres sont affichés sur :</p>
-        <ul className="space-y-1 text-xs">
-          <li>• La page d'accueil publique</li>
-          <li>• La page de contact</li>
-          <li>• Les messages WhatsApp automatiques</li>
-        </ul>
-      </div>
     </div>
   );
 };

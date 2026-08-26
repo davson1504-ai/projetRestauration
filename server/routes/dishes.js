@@ -1,58 +1,53 @@
 /**
  * Routes publiques pour les plats
- * Optimisé avec JOIN pour éviter les requêtes N+1
+ * Avec Prisma ORM - Type-safe et optimisé
  */
 
 import express from 'express';
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 
 const router = express.Router();
 
 /**
  * GET /api/dishes
- * Récupérer tous les plats disponibles avec leurs options (optimisé)
+ * Récupérer tous les plats disponibles avec leurs options
  */
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    // Requête optimisée avec GROUP BY et json_group_array
-    const query = `
-      SELECT 
-        d.id, 
-        d.name, 
-        d.description, 
-        d.price_cents, 
-        d.image_path, 
-        d.category, 
-        d.is_available,
-        COALESCE(
-          json_group_array(
-            CASE 
-              WHEN do.id IS NOT NULL 
-              THEN json_object('id', do.id, 'name', do.name, 'price_cents', do.price_cents)
-              ELSE NULL 
-            END
-          ) FILTER (WHERE do.id IS NOT NULL),
-          '[]'
-        ) as options_json
-      FROM dishes d
-      LEFT JOIN dish_options do ON d.id = do.dish_id
-      WHERE d.is_available = 1
-      GROUP BY d.id
-      ORDER BY d.category, d.name
-    `;
-    
-    const dishes = db.prepare(query).all();
-    
-    // Parser les options JSON
-    const dishesWithOptions = dishes.map(dish => ({
-      ...dish,
-      options: JSON.parse(dish.options_json || '[]')
+    const dishes = await prisma.dish.findMany({
+      where: { isAvailable: true },
+      include: {
+        options: {
+          select: {
+            id: true,
+            name: true,
+            priceCents: true
+          }
+        }
+      },
+      orderBy: [
+        { category: 'asc' },
+        { name: 'asc' }
+      ]
+    });
+
+    // Formater la réponse
+    const formattedDishes = dishes.map(dish => ({
+      id: dish.id,
+      name: dish.name,
+      description: dish.description,
+      priceCents: dish.priceCents,
+      imagePath: dish.imagePath,
+      category: dish.category,
+      isAvailable: dish.isAvailable,
+      options: dish.options.map(opt => ({
+        id: opt.id,
+        name: opt.name,
+        priceCents: opt.priceCents
+      }))
     }));
-    
-    // Supprimer le champ temporaire
-    dishesWithOptions.forEach(dish => delete dish.options_json);
-    
-    res.json(dishesWithOptions);
+
+    res.json(formattedDishes);
   } catch (error) {
     console.error('Erreur lors de la récupération des plats:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération des plats' });
@@ -63,28 +58,44 @@ router.get('/', (req, res) => {
  * GET /api/dishes/:id
  * Récupérer un plat par ID avec ses options
  */
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    
-    // Récupérer le plat
-    const dish = db.prepare(`
-      SELECT id, name, description, price_cents, image_path, category, is_available
-      FROM dishes
-      WHERE id = ?
-    `).get(id);
-    
+
+    const dish = await prisma.dish.findUnique({
+      where: { id: parseInt(id) },
+      include: {
+        options: {
+          select: {
+            id: true,
+            name: true,
+            priceCents: true
+          }
+        }
+      }
+    });
+
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
-    
-    // Récupérer les options
-    const options = db.prepare('SELECT id, name, price_cents FROM dish_options WHERE dish_id = ?').all(id);
-    
-    res.json({
-      ...dish,
-      options
-    });
+
+    // Formater la réponse
+    const formattedDish = {
+      id: dish.id,
+      name: dish.name,
+      description: dish.description,
+      priceCents: dish.priceCents,
+      imagePath: dish.imagePath,
+      category: dish.category,
+      isAvailable: dish.isAvailable,
+      options: dish.options.map(opt => ({
+        id: opt.id,
+        name: opt.name,
+        priceCents: opt.priceCents
+      }))
+    };
+
+    res.json(formattedDish);
   } catch (error) {
     console.error('Erreur lors de la récupération du plat:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération du plat' });

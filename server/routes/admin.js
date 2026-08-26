@@ -1,11 +1,11 @@
 /**
  * Routes admin sécurisées
  * Gestion plats, menu, commandes et paramètres
- * Optimisé avec transactions et résolution N+1
+ * Optimisé avec transactions Prisma et résolution N+1
  */
 
 import express from 'express';
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 import { authenticateAdmin } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
 import { isValidDate } from '../utils/validation.js';
@@ -23,7 +23,7 @@ router.use(authenticateAdmin);
  * POST /api/admin/dishes
  * Créer un nouveau plat
  */
-router.post('/dishes', upload.single('image'), (req, res) => {
+router.post('/dishes', upload.single('image'), async (req, res) => {
   try {
     const { name, description, priceCents, category, sendNotification } = req.body;
     
@@ -40,18 +40,16 @@ router.post('/dishes', upload.single('image'), (req, res) => {
     
     const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
     
-    const result = db.prepare(`
-      INSERT INTO dishes (name, description, price_cents, category, image_path, is_available)
-      VALUES (?, ?, ?, ?, ?, 1)
-    `).run(
-      name.trim(), 
-      description ? description.trim() : null, 
-      price, 
-      category ? category.trim() : null, 
-      imagePath
-    );
-    
-    const dish = db.prepare('SELECT * FROM dishes WHERE id = ?').get(result.lastInsertRowid);
+    const dish = await prisma.dish.create({
+      data: {
+        name: name.trim(),
+        description: description ? description.trim() : null,
+        price_cents: price,
+        category: category ? category.trim() : null,
+        image_path: imagePath,
+        is_available: true
+      }
+    });
     
     // Envoyer les notifications si demandé (traitement asynchrone)
     if (sendNotification === 'true' || sendNotification === true) {
@@ -72,30 +70,27 @@ router.post('/dishes', upload.single('image'), (req, res) => {
 
 /**
  * PATCH /api/admin/dishes/:id
- * Modifier un plat (FIX: coercition booléenne correcte)
+ * Modifier un plat
  */
-router.patch('/dishes/:id', upload.single('image'), (req, res) => {
+router.patch('/dishes/:id', upload.single('image'), async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description, priceCents, category, isAvailable } = req.body;
     
     // Vérifier que le plat existe
-    const dish = db.prepare('SELECT * FROM dishes WHERE id = ?').get(id);
+    const dish = await prisma.dish.findUnique({ where: { id } });
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
     
-    const updates = [];
-    const values = [];
+    const updateData = {};
     
     if (name !== undefined) {
-      updates.push('name = ?');
-      values.push(name.trim());
+      updateData.name = name.trim();
     }
     
     if (description !== undefined) {
-      updates.push('description = ?');
-      values.push(description ? description.trim() : null);
+      updateData.description = description ? description.trim() : null;
     }
     
     if (priceCents !== undefined) {
@@ -103,42 +98,36 @@ router.patch('/dishes/:id', upload.single('image'), (req, res) => {
       if (isNaN(price) || price < 0) {
         return res.status(400).json({ error: 'Prix invalide' });
       }
-      updates.push('price_cents = ?');
-      values.push(price);
+      updateData.price_cents = price;
     }
     
     if (category !== undefined) {
-      updates.push('category = ?');
-      values.push(category ? category.trim() : null);
+      updateData.category = category ? category.trim() : null;
     }
     
-    // FIX: Conversion stricte du booléen
+    // Gestion stricte du booléen
     if (isAvailable !== undefined) {
-      // Gérer les cas : "0", "1", true, false, "true", "false"
       const availableVal = (
         isAvailable === '1' || 
         isAvailable === 1 || 
         isAvailable === true || 
         isAvailable === 'true'
-      ) ? 1 : 0;
-      
-      updates.push('is_available = ?');
-      values.push(availableVal);
+      );
+      updateData.is_available = availableVal;
     }
     
     if (req.file) {
-      updates.push('image_path = ?');
-      values.push(`/uploads/${req.file.filename}`);
+      updateData.image_path = `/uploads/${req.file.filename}`;
     }
     
-    if (updates.length === 0) {
+    if (Object.keys(updateData).length === 0) {
       return res.status(400).json({ error: 'Aucune modification fournie' });
     }
     
-    values.push(id);
-    db.prepare(`UPDATE dishes SET ${updates.join(', ')} WHERE id = ?`).run(...values);
-    
-    const updatedDish = db.prepare('SELECT * FROM dishes WHERE id = ?').get(id);
+    const updatedDish = await prisma.dish.update({
+      where: { id },
+      data: updateData
+    });
     
     res.json({
       message: 'Plat modifié avec succès',
@@ -154,17 +143,17 @@ router.patch('/dishes/:id', upload.single('image'), (req, res) => {
  * DELETE /api/admin/dishes/:id
  * Supprimer un plat (cascade automatique vers options et menu_planning)
  */
-router.delete('/dishes/:id', (req, res) => {
+router.delete('/dishes/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    const dish = db.prepare('SELECT * FROM dishes WHERE id = ?').get(id);
+    const dish = await prisma.dish.findUnique({ where: { id } });
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
     
-    // Suppression en cascade grâce aux FOREIGN KEY ON DELETE CASCADE
-    db.prepare('DELETE FROM dishes WHERE id = ?').run(id);
+    // Suppression en cascade grâce aux relations Prisma
+    await prisma.dish.delete({ where: { id } });
     
     res.json({ message: 'Plat supprimé avec succès' });
   } catch (error) {
@@ -182,7 +171,7 @@ router.post('/dishes/:id/notify', async (req, res) => {
     const { id } = req.params;
     
     // Récupérer le plat
-    const dish = db.prepare('SELECT * FROM dishes WHERE id = ?').get(id);
+    const dish = await prisma.dish.findUnique({ where: { id } });
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
@@ -217,7 +206,7 @@ router.post('/dishes/:id/notify', async (req, res) => {
  * POST /api/admin/dishes/:id/options
  * Ajouter une option à un plat
  */
-router.post('/dishes/:id/options', (req, res) => {
+router.post('/dishes/:id/options', async (req, res) => {
   try {
     const { id } = req.params;
     const { name, priceCents } = req.body;
@@ -226,7 +215,7 @@ router.post('/dishes/:id/options', (req, res) => {
       return res.status(400).json({ error: 'Nom de l\'option requis' });
     }
     
-    const dish = db.prepare('SELECT id FROM dishes WHERE id = ?').get(id);
+    const dish = await prisma.dish.findUnique({ where: { id } });
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
@@ -236,12 +225,13 @@ router.post('/dishes/:id/options', (req, res) => {
       return res.status(400).json({ error: 'Prix invalide' });
     }
     
-    const result = db.prepare(`
-      INSERT INTO dish_options (dish_id, name, price_cents)
-      VALUES (?, ?, ?)
-    `).run(id, name.trim(), price);
-    
-    const option = db.prepare('SELECT * FROM dish_options WHERE id = ?').get(result.lastInsertRowid);
+    const option = await prisma.dishOption.create({
+      data: {
+        dish_id: id,
+        name: name.trim(),
+        price_cents: price
+      }
+    });
     
     res.status(201).json({
       message: 'Option ajoutée avec succès',
@@ -257,11 +247,11 @@ router.post('/dishes/:id/options', (req, res) => {
  * DELETE /api/admin/dish-options/:id
  * Supprimer une option
  */
-router.delete('/dish-options/:id', (req, res) => {
+router.delete('/dish-options/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    db.prepare('DELETE FROM dish_options WHERE id = ?').run(id);
+    await prisma.dishOption.delete({ where: { id } });
     
     res.json({ message: 'Option supprimée avec succès' });
   } catch (error) {
@@ -276,31 +266,47 @@ router.delete('/dish-options/:id', (req, res) => {
  * GET /api/admin/menu-planning
  * Récupérer le planning du menu
  */
-router.get('/menu-planning', (req, res) => {
+router.get('/menu-planning', async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
     
-    let query = `
-      SELECT mp.id, mp.date, d.id as dish_id, d.name, d.price_cents, d.image_path
-      FROM menu_planning mp
-      JOIN dishes d ON mp.dish_id = d.id
-    `;
-    
-    const params = [];
+    const whereClause = {};
     
     if (startDate && endDate) {
-      query += ' WHERE mp.date BETWEEN ? AND ?';
-      params.push(startDate, endDate);
+      whereClause.AND = [
+        { date: { gte: startDate } },
+        { date: { lte: endDate } }
+      ];
     } else if (startDate) {
-      query += ' WHERE mp.date >= ?';
-      params.push(startDate);
+      whereClause.date = { gte: startDate };
     }
     
-    query += ' ORDER BY mp.date, d.name';
+    const planning = await prisma.menuPlanning.findMany({
+      where: whereClause,
+      include: {
+        dish: {
+          select: {
+            id: true,
+            name: true,
+            price_cents: true,
+            image_path: true
+          }
+        }
+      },
+      orderBy: [{ date: 'asc' }, { dish: { name: 'asc' } }]
+    });
     
-    const planning = db.prepare(query).all(...params);
+    // Reformatter pour compatibilité avec le format attendu
+    const formatted = planning.map(p => ({
+      id: p.id,
+      date: p.date,
+      dish_id: p.dish.id,
+      name: p.dish.name,
+      price_cents: p.dish.price_cents,
+      image_path: p.dish.image_path
+    }));
     
-    res.json(planning);
+    res.json(formatted);
   } catch (error) {
     console.error('Erreur lors de la récupération du planning:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération du planning' });
@@ -311,7 +317,7 @@ router.get('/menu-planning', (req, res) => {
  * POST /api/admin/menu-planning
  * Programmer un plat pour une date
  */
-router.post('/menu-planning', (req, res) => {
+router.post('/menu-planning', async (req, res) => {
   try {
     const { dishId, date } = req.body;
     
@@ -325,31 +331,38 @@ router.post('/menu-planning', (req, res) => {
     }
     
     // Vérifier que le plat existe
-    const dish = db.prepare('SELECT id FROM dishes WHERE id = ?').get(dishId);
+    const dish = await prisma.dish.findUnique({ where: { id: dishId } });
     if (!dish) {
       return res.status(404).json({ error: 'Plat non trouvé' });
     }
     
     // Vérifier si déjà programmé
-    const existing = db.prepare('SELECT id FROM menu_planning WHERE dish_id = ? AND date = ?').get(dishId, date);
+    const existing = await prisma.menuPlanning.findFirst({
+      where: {
+        dish_id: dishId,
+        date
+      }
+    });
     if (existing) {
       return res.status(409).json({ error: 'Ce plat est déjà programmé pour cette date' });
     }
     
-    const result = db.prepare(`
-      INSERT INTO menu_planning (dish_id, date)
-      VALUES (?, ?)
-    `).run(dishId, date);
+    const menuPlanning = await prisma.menuPlanning.create({
+      data: {
+        dish_id: dishId,
+        date
+      }
+    });
     
     res.status(201).json({
       message: 'Plat programmé avec succès',
-      id: result.lastInsertRowid
+      id: menuPlanning.id
     });
   } catch (error) {
     console.error('Erreur lors de la programmation:', error);
     
     // Gérer les violations de contrainte UNIQUE
-    if (error.message && error.message.includes('UNIQUE constraint')) {
+    if (error.code === 'P2002') {
       return res.status(409).json({ error: 'Ce plat est déjà programmé pour cette date' });
     }
     
@@ -361,11 +374,11 @@ router.post('/menu-planning', (req, res) => {
  * DELETE /api/admin/menu-planning/:id
  * Retirer un plat du planning
  */
-router.delete('/menu-planning/:id', (req, res) => {
+router.delete('/menu-planning/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    db.prepare('DELETE FROM menu_planning WHERE id = ?').run(id);
+    await prisma.menuPlanning.delete({ where: { id } });
     
     res.json({ message: 'Plat retiré du planning' });
   } catch (error) {
@@ -380,67 +393,57 @@ router.delete('/menu-planning/:id', (req, res) => {
  * GET /api/admin/orders
  * Récupérer toutes les commandes (optimisé, sans N+1)
  */
-router.get('/orders', (req, res) => {
+router.get('/orders', async (req, res) => {
   try {
     const { status } = req.query;
     
-    // Requête principale des commandes
-    let query = `
-      SELECT 
-        o.id, o.total_cents, o.status, o.delivery_address, o.notes, o.created_at,
-        u.first_name, u.last_name, u.phone
-      FROM orders o
-      JOIN users u ON o.user_id = u.id
-    `;
-    
-    const params = [];
-    
+    const whereClause = {};
     if (status) {
-      query += ' WHERE o.status = ?';
-      params.push(status);
+      whereClause.status = status;
     }
     
-    query += ' ORDER BY o.created_at DESC';
-    
-    const orders = db.prepare(query).all(...params);
-    
-    // Récupérer tous les items en une seule requête (optimisation N+1)
-    if (orders.length > 0) {
-      const orderIds = orders.map(o => o.id);
-      const placeholders = orderIds.map(() => '?').join(',');
-      
-      const allItems = db.prepare(`
-        SELECT 
-          oi.order_id,
-          oi.quantity, 
-          oi.unit_price_cents, 
-          oi.options, 
-          d.name as dish_name
-        FROM order_items oi
-        JOIN dishes d ON oi.dish_id = d.id
-        WHERE oi.order_id IN (${placeholders})
-      `).all(...orderIds);
-      
-      // Grouper les items par commande
-      const itemsByOrder = {};
-      allItems.forEach(item => {
-        if (!itemsByOrder[item.order_id]) {
-          itemsByOrder[item.order_id] = [];
+    const orders = await prisma.order.findMany({
+      where: whereClause,
+      include: {
+        user: {
+          select: {
+            first_name: true,
+            last_name: true,
+            phone: true
+          }
+        },
+        items: {
+          include: {
+            dish: {
+              select: { name: true }
+            }
+          }
         }
-        itemsByOrder[item.order_id].push({
-          ...item,
-          options: item.options ? JSON.parse(item.options) : []
-        });
-      });
-      
-      // Associer les items et le lien WhatsApp à chaque commande
-      orders.forEach(order => {
-        order.items = itemsByOrder[order.id] || [];
-        order.whatsappLink = generateWhatsAppClientLink(order.phone);
-      });
-    }
+      },
+      orderBy: { created_at: 'desc' }
+    });
     
-    res.json(orders);
+    // Formatter la réponse
+    const formatted = orders.map(order => ({
+      id: order.id,
+      total_cents: order.total_cents,
+      status: order.status,
+      delivery_address: order.delivery_address,
+      notes: order.notes,
+      created_at: order.created_at,
+      first_name: order.user.first_name,
+      last_name: order.user.last_name,
+      phone: order.user.phone,
+      whatsappLink: generateWhatsAppClientLink(order.user.phone),
+      items: order.items.map(item => ({
+        quantity: item.quantity,
+        unit_price_cents: item.unit_price_cents,
+        options: item.options ? JSON.parse(item.options) : [],
+        dish_name: item.dish.name
+      }))
+    }));
+    
+    res.json(formatted);
   } catch (error) {
     console.error('Erreur lors de la récupération des commandes:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération des commandes' });
@@ -451,7 +454,7 @@ router.get('/orders', (req, res) => {
  * PATCH /api/admin/orders/:id/status
  * Modifier le statut d'une commande
  */
-router.patch('/orders/:id/status', (req, res) => {
+router.patch('/orders/:id/status', async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -465,12 +468,15 @@ router.patch('/orders/:id/status', (req, res) => {
       });
     }
     
-    const order = db.prepare('SELECT id FROM orders WHERE id = ?').get(id);
+    const order = await prisma.order.findUnique({ where: { id } });
     if (!order) {
       return res.status(404).json({ error: 'Commande non trouvée' });
     }
     
-    db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
+    await prisma.order.update({
+      where: { id },
+      data: { status }
+    });
     
     res.json({ message: 'Statut mis à jour avec succès' });
   } catch (error) {
@@ -485,7 +491,7 @@ router.patch('/orders/:id/status', (req, res) => {
  * PATCH /api/admin/settings
  * Modifier les paramètres de la boutique (transaction atomique)
  */
-router.patch('/settings', (req, res) => {
+router.patch('/settings', async (req, res) => {
   try {
     const settings = req.body;
     
@@ -493,26 +499,22 @@ router.patch('/settings', (req, res) => {
       return res.status(400).json({ error: 'Aucun paramètre fourni' });
     }
     
-    // Transaction pour garantir l'atomicité
-    const updateSettings = db.transaction(() => {
-      const upsertSetting = db.prepare(`
-        INSERT INTO settings (key, value, updated_at)
-        VALUES (?, ?, CURRENT_TIMESTAMP)
-        ON CONFLICT(key) DO UPDATE SET 
-          value = excluded.value, 
-          updated_at = CURRENT_TIMESTAMP
-      `);
-      
+    // Transaction Prisma pour garantir l'atomicité
+    await prisma.$transaction(async (tx) => {
       for (const [key, value] of Object.entries(settings)) {
         // Validation basique
         if (typeof value !== 'string' && typeof value !== 'number') {
           throw new Error(`Valeur invalide pour ${key}`);
         }
-        upsertSetting.run(key, String(value));
+        
+        // Upsert (créer ou mettre à jour)
+        await tx.setting.upsert({
+          where: { key },
+          update: { value: String(value), updated_at: new Date() },
+          create: { key, value: String(value), updated_at: new Date() }
+        });
       }
     });
-    
-    updateSettings();
     
     res.json({ message: 'Paramètres mis à jour avec succès' });
   } catch (error) {

@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  phone        String   @unique
+  passwordHash String   @map("password_hash")
+  firstName    String   @map("first_name")
+  lastName     String   @map("last_name")
+  address      String?
+  role         Role     @default(CLIENT)
+  createdAt    DateTime @default(now()) @map("created_at")
+  orders       Order[]
+
+  @@map("users")
+}
+
+model Dish {
+  id           Int            @id @default(autoincrement())
+  name         String
+  description  String?
+  priceCents   Int            @map("price_cents")
+  imagePath    String?        @map("image_path")
+  category     String?
+  isAvailable  Boolean        @default(true) @map("is_available")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  options      DishOption[]
+  menuPlanning MenuPlanning[]
+  orderItems   OrderItem[]
+
+  @@map("dishes")
+}
+
+model DishOption {
+  id         Int    @id @default(autoincrement())
+  dishId     Int    @map("dish_id")
+  name       String
+  priceCents Int    @default(0) @map("price_cents")
+  dish       Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@index([dishId])
+  @@map("dish_options")
+}
+
+model MenuPlanning {
+  id     Int    @id @default(autoincrement())
+  dishId Int    @map("dish_id")
+  date   String
+  dish   Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([dishId, date])
+  @@index([date])
+  @@map("menu_planning")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int         @map("user_id")
+  totalCents      Int         @map("total_cents")
+  status          OrderStatus @default(PENDING)
+  deliveryAddress String      @map("delivery_address")
+  notes           String?
+  createdAt       DateTime    @default(now()) @map("created_at")
+  items           OrderItem[]
+  user            User        @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             Int     @id @default(autoincrement())
+  orderId        Int     @map("order_id")
+  dishId         Int     @map("dish_id")
+  quantity       Int
+  unitPriceCents Int     @map("unit_price_cents")
+  options        String?
+  dish           Dish    @relation(fields: [dishId], references: [id])
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+enum Role {
+  CLIENT @map("client")
+  ADMIN  @map("admin")
+}
+
+enum OrderStatus {
+  PENDING   @map("pending")
+  CONFIRMED @map("confirmed")
+  PREPARING @map("preparing")
+  READY     @map("ready")
+  DELIVERED @map("delivered")
+  CANCELLED @map("cancelled")
+}

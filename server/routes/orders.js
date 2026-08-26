@@ -1,10 +1,10 @@
 /**
  * Routes pour les commandes clients
- * Sécurisé avec transactions SQL et validation du minimum de commande
+ * Sécurisé avec transactions Prisma et validation du minimum de commande
  */
 
 import express from 'express';
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 import { authenticate } from '../middleware/auth.js';
 import { generateWhatsAppOrderLink } from '../utils/whatsapp.js';
 
@@ -14,7 +14,7 @@ const router = express.Router();
  * POST /api/orders
  * Créer une nouvelle commande (avec transaction atomique)
  */
-router.post('/', authenticate, (req, res) => {
+router.post('/', authenticate, async (req, res) => {
   try {
     const { items, deliveryAddress, notes } = req.body;
     const userId = req.user.id;
@@ -30,7 +30,9 @@ router.post('/', authenticate, (req, res) => {
     }
     
     // Récupérer le minimum de commande depuis les paramètres
-    const minOrderSetting = db.prepare('SELECT value FROM settings WHERE key = ?').get('min_order_cents');
+    const minOrderSetting = await prisma.setting.findUnique({
+      where: { key: 'min_order_cents' }
+    });
     const minOrderCents = minOrderSetting ? parseInt(minOrderSetting.value) : 0;
     
     // ========== PRÉPARER LES ITEMS ET CALCULER LE TOTAL ==========
@@ -47,7 +49,10 @@ router.post('/', authenticate, (req, res) => {
       }
       
       // Récupérer le plat et vérifier sa disponibilité
-      const dish = db.prepare('SELECT id, name, price_cents, is_available FROM dishes WHERE id = ?').get(dishId);
+      const dish = await prisma.dish.findUnique({
+        where: { id: dishId },
+        select: { id: true, name: true, price_cents: true, is_available: true }
+      });
       
       if (!dish) {
         return res.status(400).json({ error: `Le plat ${dishId} n'existe pas` });
@@ -63,8 +68,10 @@ router.post('/', authenticate, (req, res) => {
       // Ajouter les options sélectionnées
       if (selectedOptions && Array.isArray(selectedOptions) && selectedOptions.length > 0) {
         for (const optionId of selectedOptions) {
-          const option = db.prepare('SELECT name, price_cents FROM dish_options WHERE id = ? AND dish_id = ?').get(optionId, dishId);
-          if (option) {
+          const option = await prisma.dishOption.findUnique({
+            where: { id: optionId }
+          });
+          if (option && option.dish_id === dishId) {
             itemPrice += option.price_cents;
             optionNames.push(option.name);
           }
@@ -93,43 +100,42 @@ router.post('/', authenticate, (req, res) => {
       });
     }
     
-    // ========== TRANSACTION SQL ATOMIQUE ==========
+    // ========== TRANSACTION PRISMA ATOMIQUE ==========
     
-    const createOrder = db.transaction(() => {
+    const order = await prisma.$transaction(async (tx) => {
       // 1. Créer la commande
-      const orderResult = db.prepare(`
-        INSERT INTO orders (user_id, total_cents, status, delivery_address, notes)
-        VALUES (?, ?, 'pending', ?, ?)
-      `).run(userId, totalCents, deliveryAddress.trim(), notes ? notes.trim() : null);
-      
-      const orderId = orderResult.lastInsertRowid;
+      const createdOrder = await tx.order.create({
+        data: {
+          user_id: userId,
+          total_cents: totalCents,
+          status: 'pending',
+          delivery_address: deliveryAddress.trim(),
+          notes: notes ? notes.trim() : null
+        }
+      });
       
       // 2. Insérer tous les items
-      const insertItem = db.prepare(`
-        INSERT INTO order_items (order_id, dish_id, quantity, unit_price_cents, options)
-        VALUES (?, ?, ?, ?, ?)
-      `);
-      
       for (const item of orderItems) {
-        insertItem.run(
-          orderId,
-          item.dish_id,
-          item.quantity,
-          item.unit_price_cents,
-          JSON.stringify(item.options)
-        );
+        await tx.orderItem.create({
+          data: {
+            order_id: createdOrder.id,
+            dish_id: item.dish_id,
+            quantity: item.quantity,
+            unit_price_cents: item.unit_price_cents,
+            options: JSON.stringify(item.options)
+          }
+        });
       }
       
-      return orderId;
+      return createdOrder;
     });
-    
-    // Exécuter la transaction
-    const orderId = createOrder();
     
     // ========== GÉNÉRER LE LIEN WHATSAPP ==========
     
     // Récupérer le numéro WhatsApp de la boutique
-    const shopPhone = db.prepare('SELECT value FROM settings WHERE key = ?').get('whatsapp_number');
+    const shopPhone = await prisma.setting.findUnique({
+      where: { key: 'whatsapp_number' }
+    });
     
     // Générer le lien WhatsApp
     const whatsappLink = generateWhatsAppOrderLink(
@@ -147,7 +153,7 @@ router.post('/', authenticate, (req, res) => {
     
     res.status(201).json({
       message: 'Commande créée avec succès',
-      orderId,
+      orderId: order.id,
       totalCents,
       whatsappLink
     });
@@ -156,7 +162,7 @@ router.post('/', authenticate, (req, res) => {
     console.error('Erreur lors de la création de la commande:', error);
     
     // Différencier les erreurs de transaction
-    if (error.message && error.message.includes('FOREIGN KEY')) {
+    if (error.message && error.message.includes('Foreign key')) {
       return res.status(400).json({ error: 'Référence invalide dans la commande' });
     }
     
@@ -168,54 +174,42 @@ router.post('/', authenticate, (req, res) => {
  * GET /api/orders/my-orders
  * Récupérer les commandes de l'utilisateur connecté (optimisé)
  */
-router.get('/my-orders', authenticate, (req, res) => {
+router.get('/my-orders', authenticate, async (req, res) => {
   try {
     const userId = req.user.id;
     
-    // Récupérer toutes les commandes de l'utilisateur
-    const orders = db.prepare(`
-      SELECT id, total_cents, status, delivery_address, notes, created_at
-      FROM orders
-      WHERE user_id = ?
-      ORDER BY created_at DESC
-    `).all(userId);
-    
-    // Récupérer tous les items en une seule requête
-    if (orders.length > 0) {
-      const orderIds = orders.map(o => o.id);
-      const placeholders = orderIds.map(() => '?').join(',');
-      
-      const allItems = db.prepare(`
-        SELECT 
-          oi.order_id,
-          oi.quantity, 
-          oi.unit_price_cents, 
-          oi.options, 
-          d.name as dish_name
-        FROM order_items oi
-        JOIN dishes d ON oi.dish_id = d.id
-        WHERE oi.order_id IN (${placeholders})
-      `).all(...orderIds);
-      
-      // Grouper les items par commande
-      const itemsByOrder = {};
-      allItems.forEach(item => {
-        if (!itemsByOrder[item.order_id]) {
-          itemsByOrder[item.order_id] = [];
+    // Récupérer toutes les commandes avec leurs items en une seule requête
+    const orders = await prisma.order.findMany({
+      where: { user_id: userId },
+      include: {
+        items: {
+          include: {
+            dish: {
+              select: { name: true }
+            }
+          }
         }
-        itemsByOrder[item.order_id].push({
-          ...item,
-          options: item.options ? JSON.parse(item.options) : []
-        });
-      });
-      
-      // Associer les items à chaque commande
-      orders.forEach(order => {
-        order.items = itemsByOrder[order.id] || [];
-      });
-    }
+      },
+      orderBy: { created_at: 'desc' }
+    });
     
-    res.json(orders);
+    // Formatter les réponses
+    const formattedOrders = orders.map(order => ({
+      id: order.id,
+      total_cents: order.total_cents,
+      status: order.status,
+      delivery_address: order.delivery_address,
+      notes: order.notes,
+      created_at: order.created_at,
+      items: order.items.map(item => ({
+        quantity: item.quantity,
+        unit_price_cents: item.unit_price_cents,
+        options: item.options ? JSON.parse(item.options) : [],
+        dish_name: item.dish.name
+      }))
+    }));
+    
+    res.json(formattedOrders);
   } catch (error) {
     console.error('Erreur lors de la récupération des commandes:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération des commandes' });
@@ -226,39 +220,49 @@ router.get('/my-orders', authenticate, (req, res) => {
  * GET /api/orders/:id
  * Récupérer une commande spécifique
  */
-router.get('/:id', authenticate, (req, res) => {
+router.get('/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
     
-    // Récupérer la commande
-    const order = db.prepare(`
-      SELECT id, user_id, total_cents, status, delivery_address, notes, created_at
-      FROM orders
-      WHERE id = ? AND user_id = ?
-    `).get(id, userId);
+    // Récupérer la commande avec ses items
+    const order = await prisma.order.findFirst({
+      where: { 
+        id,
+        user_id: userId
+      },
+      include: {
+        items: {
+          include: {
+            dish: {
+              select: { name: true }
+            }
+          }
+        }
+      }
+    });
     
     if (!order) {
       return res.status(404).json({ error: 'Commande non trouvée' });
     }
     
-    // Récupérer les items
-    const items = db.prepare(`
-      SELECT oi.quantity, oi.unit_price_cents, oi.options, d.name as dish_name
-      FROM order_items oi
-      JOIN dishes d ON oi.dish_id = d.id
-      WHERE oi.order_id = ?
-    `).all(id);
+    const formattedOrder = {
+      id: order.id,
+      user_id: order.user_id,
+      total_cents: order.total_cents,
+      status: order.status,
+      delivery_address: order.delivery_address,
+      notes: order.notes,
+      created_at: order.created_at,
+      items: order.items.map(item => ({
+        quantity: item.quantity,
+        unit_price_cents: item.unit_price_cents,
+        options: item.options ? JSON.parse(item.options) : [],
+        dish_name: item.dish.name
+      }))
+    };
     
-    const itemsWithParsedOptions = items.map(item => ({
-      ...item,
-      options: item.options ? JSON.parse(item.options) : []
-    }));
-    
-    res.json({
-      ...order,
-      items: itemsWithParsedOptions
-    });
+    res.json(formattedOrder);
   } catch (error) {
     console.error('Erreur lors de la récupération de la commande:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération de la commande' });

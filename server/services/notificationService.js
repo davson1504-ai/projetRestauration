@@ -4,7 +4,7 @@
  * avec logging et gestion d'erreurs robuste
  */
 
-import db from '../database/db.js';
+import prisma from '../database/prisma.js';
 import { sendNewDishEmail } from '../utils/mailer.js';
 import { sendNewDishWhatsApp } from '../utils/whatsappNotifier.js';
 
@@ -15,26 +15,24 @@ const BATCH_DELAY = 1000; // Délai entre chaque lot (ms)
 /**
  * Récupère la liste des clients à notifier
  * (tous les clients inscrits avec email ou téléphone valides)
- * @returns {Array} Liste des clients
+ * @returns {Promise<Array>} Liste des clients
  */
-function getClientsToNotify() {
+async function getClientsToNotify() {
   try {
     // Récupérer tous les clients (non admin) avec email ou téléphone
-    const clients = db.prepare(`
-      SELECT DISTINCT 
-        id, 
-        first_name, 
-        last_name, 
-        phone,
-        CASE 
-          WHEN phone LIKE '%@%' THEN phone 
-          ELSE NULL 
-        END as email
-      FROM users 
-      WHERE role = 'client'
-        AND (phone IS NOT NULL OR phone LIKE '%@%')
-      ORDER BY created_at DESC
-    `).all();
+    const clients = await prisma.user.findMany({
+      where: {
+        role: 'client',
+        phone: { not: null }
+      },
+      select: {
+        id: true,
+        first_name: true,
+        last_name: true,
+        phone: true
+      },
+      orderBy: { created_at: 'desc' }
+    });
 
     return clients;
   } catch (error) {
@@ -45,11 +43,11 @@ function getClientsToNotify() {
 
 /**
  * Récupère les paramètres de la boutique
- * @returns {Object} Paramètres
+ * @returns {Promise<Object>} Paramètres
  */
-function getShopSettings() {
+async function getShopSettings() {
   try {
-    const settingsRows = db.prepare('SELECT key, value FROM settings').all();
+    const settingsRows = await prisma.setting.findMany();
     const settings = {};
     settingsRows.forEach(row => {
       settings[row.key] = row.value;
@@ -86,7 +84,7 @@ async function sendEmailBatch(clientsBatch, dish, settings) {
 
   const promises = clientsBatch.map(async (client) => {
     // Vérifier si le client a un email
-    const email = client.email || (client.phone && client.phone.includes('@') ? client.phone : null);
+    const email = client.phone && client.phone.includes('@') ? client.phone : null;
     
     if (!email) {
       return null;
@@ -194,8 +192,8 @@ export async function notifyClientsNewDish(dish, options = { sendEmail: true, se
   const startTime = Date.now();
   
   // Récupérer les clients et settings
-  const clients = getClientsToNotify();
-  const settings = getShopSettings();
+  const clients = await getClientsToNotify();
+  const settings = await getShopSettings();
   
   console.log(`   📋 ${clients.length} client(s) à notifier`);
   

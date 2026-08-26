@@ -52,7 +52,15 @@ const Login = () => {
       });
 
       if (result.success) {
-        navigate('/menu-du-jour');
+        // Vérifier le rôle et rediriger en conséquence
+        const savedUser = localStorage.getItem('user');
+        const user = savedUser ? JSON.parse(savedUser) : null;
+        
+        if (user?.role === 'ADMIN' || user?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/menu-du-jour');
+        }
       } else {
         setError(result.error);
       }
@@ -201,17 +209,17 @@ const Login = () => {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => handleFillTestAccount('600000002', 'Client123!')}
+                onClick={() => handleFillTestAccount('+212600000002', 'Client@123')}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 hover:border-primary text-on-surface hover:text-primary transition-colors"
               >
-                👤 Client Test (Client123!)
+                👤 Client Test (Client@123)
               </button>
               <button
                 type="button"
-                onClick={() => handleFillTestAccount('600000001', 'Admin123!')}
+                onClick={() => handleFillTestAccount('+212600000001', 'Admin@123')}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 hover:border-primary text-on-surface hover:text-primary transition-colors"
               >
-                🛡️ Admin Test (Admin123!)
+                🛡️ Admin Test (Admin@123)
               </button>
             </div>
           </div>

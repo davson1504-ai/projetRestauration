@@ -4,60 +4,86 @@ import { formatPrice } from '../../utils/format';
 
 const Dishes = () => {
   const [dishes, setDishes] = useState([]);
+  const [filteredDishes, setFilteredDishes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Tous');
+  
+  // Modal states
   const [showModal, setShowModal] = useState(false);
   const [editingDish, setEditingDish] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  
+  // Form data
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     priceCents: '',
     category: '',
+    is_available: true,
     image: null,
+    options: [],
     sendNotification: false
   });
-  const [imagePreview, setImagePreview] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [notifying, setNotifying] = useState(null); // ID du plat en cours de notification
 
-  // Catégories prédéfinies
   const categories = [
-    'Entrées',
-    'Soupes',
-    'Plats principaux',
-    'Salades',
-    'Desserts',
+    'Tous',
+    'Plats Chauds',
+    'Snacks',
+    'Protéines',
     'Boissons',
-    'Autre'
+    'Desserts',
+    'Entrées'
   ];
 
   useEffect(() => {
     fetchDishes();
   }, []);
 
+  useEffect(() => {
+    filterDishes();
+  }, [dishes, searchQuery, selectedCategory]);
+
   const fetchDishes = async () => {
     try {
+      setLoading(true);
       const response = await dishesAPI.getAll();
-      setDishes(response.data);
-    } catch (err) {
-      console.error('Erreur:', err);
+      setDishes(response.data || []);
+    } catch (error) {
+      console.error('Erreur:', error);
+      setErrorMessage('Erreur lors du chargement des plats');
     } finally {
       setLoading(false);
     }
+  };
+
+  const filterDishes = () => {
+    let filtered = dishes.filter(dish => {
+      const matchSearch = dish.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         dish.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchCategory = selectedCategory === 'Tous' || dish.category === selectedCategory;
+      return matchSearch && matchCategory;
+    });
+    setFilteredDishes(filtered);
   };
 
   const handleOpenModal = (dish = null) => {
     if (dish) {
       setEditingDish(dish);
       setFormData({
-        name: dish.name,
+        name: dish.name || '',
         description: dish.description || '',
-        priceCents: dish.price_cents,
+        priceCents: (dish.price_cents || 0).toString(),
         category: dish.category || '',
+        is_available: dish.is_available !== false,
         image: null,
+        options: dish.options || [],
         sendNotification: false
       });
-      // Prévisualiser l'image existante
       setImagePreview(dish.image_path || null);
     } else {
       setEditingDish(null);
@@ -66,388 +92,594 @@ const Dishes = () => {
         description: '',
         priceCents: '',
         category: '',
+        is_available: true,
         image: null,
+        options: [],
         sendNotification: false
       });
       setImagePreview(null);
     }
-    setError('');
     setShowModal(true);
   };
 
   const handleCloseModal = () => {
     setShowModal(false);
     setEditingDish(null);
+    setFormData({
+      name: '',
+      description: '',
+      priceCents: '',
+      category: '',
+      is_available: true,
+      image: null,
+      options: [],
+      sendNotification: false
+    });
     setImagePreview(null);
-    setError('');
+    setErrorMessage('');
   };
 
-  const handleChange = (e) => {
-    const { name, value, files, type, checked } = e.target;
-    if (name === 'image') {
-      const file = files[0];
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
       setFormData({ ...formData, image: file });
-      
-      // Créer une prévisualisation
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagePreview(reader.result);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        setImagePreview(editingDish?.image_path || null);
-      }
-    } else if (type === 'checkbox') {
-      setFormData({ ...formData, [name]: checked });
-    } else {
-      setFormData({ ...formData, [name]: value });
+      const reader = new FileReader();
+      reader.onloadend = () => setImagePreview(reader.result);
+      reader.readAsDataURL(file);
     }
+  };
+
+  const handleAddOption = () => {
+    setFormData({
+      ...formData,
+      options: [...formData.options, { id: Date.now(), name: '', price_cents: 0 }]
+    });
+  };
+
+  const handleRemoveOption = (optionId) => {
+    setFormData({
+      ...formData,
+      options: formData.options.filter(opt => opt.id !== optionId)
+    });
+  };
+
+  const handleOptionChange = (optionId, field, value) => {
+    setFormData({
+      ...formData,
+      options: formData.options.map(opt =>
+        opt.id === optionId ? { ...opt, [field]: value } : opt
+      )
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setSubmitting(true);
+    setErrorMessage('');
 
     try {
-      const data = new FormData();
-      data.append('name', formData.name);
-      data.append('description', formData.description);
-      data.append('priceCents', formData.priceCents);
-      data.append('category', formData.category);
-      
-      // Ajouter sendNotification seulement pour la création
-      if (!editingDish) {
-        data.append('sendNotification', formData.sendNotification);
-      }
-      
+      const formDataToSend = new FormData();
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('description', formData.description);
+      formDataToSend.append('priceCents', formData.priceCents);
+      formDataToSend.append('category', formData.category);
+      formDataToSend.append('isAvailable', formData.is_available);
+      formDataToSend.append('sendNotification', formData.sendNotification);
+
       if (formData.image) {
-        data.append('image', formData.image);
+        formDataToSend.append('image', formData.image);
       }
 
       if (editingDish) {
-        await adminDishesAPI.update(editingDish.id, data);
+        await adminDishesAPI.updateDish(editingDish.id, formDataToSend);
+        setSuccessMessage('Plat modifié avec succès');
       } else {
-        const response = await adminDishesAPI.create(data);
-        
-        // Afficher un message si les notifications sont envoyées
-        if (formData.sendNotification && response.data.notificationSent) {
-          alert('✅ Plat créé ! Les notifications sont en cours d\'envoi aux clients.');
-        }
+        await adminDishesAPI.createDish(formDataToSend);
+        setSuccessMessage('Plat créé avec succès');
       }
 
-      await fetchDishes();
-      handleCloseModal();
-    } catch (err) {
-      setError(err.response?.data?.error || 'Erreur lors de l\'enregistrement');
+      setTimeout(() => {
+        handleCloseModal();
+        fetchDishes();
+      }, 1000);
+    } catch (error) {
+      console.error('Erreur:', error);
+      setErrorMessage(error.response?.data?.error || 'Erreur lors de l\'enregistrement');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')) return;
-
-    try {
-      await adminDishesAPI.delete(id);
-      await fetchDishes();
-    } catch (err) {
-      alert('Erreur lors de la suppression');
-    }
-  };
-
-  const handleToggleAvailability = async (dish) => {
-    try {
-      const data = new FormData();
-      data.append('isAvailable', dish.is_available ? '0' : '1');
-      await adminDishesAPI.update(dish.id, data);
-      await fetchDishes();
-    } catch (err) {
-      alert('Erreur lors de la mise à jour');
-    }
-  };
-
-  const handleNotifyClients = async (dishId) => {
-    if (!confirm('Envoyer une notification à tous les clients pour ce plat ?')) return;
-
-    setNotifying(dishId);
-    try {
-      const response = await adminDishesAPI.notifyClients(dishId);
-      const results = response.data.results;
-      
-      const totalNotified = results.email.success + results.whatsapp.success;
-      const message = `✅ Notification envoyée à ${totalNotified} client(s) !\n\n` +
-        `📧 Emails: ${results.email.success} succès, ${results.email.failed} échecs\n` +
-        `📱 WhatsApp: ${results.whatsapp.success} succès, ${results.whatsapp.failed} échecs`;
-      
-      alert(message);
-    } catch (err) {
-      alert('❌ Erreur lors de l\'envoi des notifications:\n' + (err.response?.data?.error || err.message));
-    } finally {
-      setNotifying(null);
+  const handleDeleteDish = async (dishId) => {
+    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')) {
+      try {
+        await adminDishesAPI.deleteDish(dishId);
+        setSuccessMessage('Plat supprimé avec succès');
+        fetchDishes();
+      } catch (error) {
+        setErrorMessage('Erreur lors de la suppression');
+      }
     }
   };
 
   if (loading) {
     return (
-      <div className="text-center py-16">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-terracotta border-t-transparent"></div>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
+          <p className="text-on-surface-variant">Chargement des plats...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-navy">Gestion des Plats</h2>
-        <button onClick={() => handleOpenModal()} className="btn-primary">
-          ➕ Ajouter un plat
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-display font-bold text-3xl text-on-surface">Gestion des Plats</h1>
+          <p className="text-on-surface-variant text-sm mt-1">{filteredDishes.length} plat(s) trouvé(s)</p>
+        </div>
+        <button
+          onClick={() => handleOpenModal()}
+          className="bg-primary hover:opacity-90 text-on-primary font-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-lg transition-all"
+        >
+          <span className="material-symbols-outlined">add</span>
+          Nouveau Plat
         </button>
       </div>
 
-      {dishes.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-md p-12 text-center">
-          <p className="text-gray-600 mb-4">Aucun plat pour le moment</p>
-          <button onClick={() => handleOpenModal()} className="btn-primary">
-            Créer le premier plat
+      {/* Messages */}
+      {successMessage && (
+        <div className="bg-tertiary-container text-on-tertiary-container px-4 py-3 rounded-xl flex items-center gap-2">
+          <span className="material-symbols-outlined">check_circle</span>
+          <span>{successMessage}</span>
+        </div>
+      )}
+      {errorMessage && (
+        <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-center gap-2">
+          <span className="material-symbols-outlined">error</span>
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* Contrôles */}
+      <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+        {/* Recherche */}
+        <div className="flex-1 min-w-0">
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+            <input
+              type="text"
+              placeholder="Rechercher un plat..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-full focus:border-primary focus:outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Filtre Catégorie */}
+        <select
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="px-4 py-3 bg-surface border border-outline-variant rounded-full focus:border-primary focus:outline-none"
+        >
+          {categories.map(cat => (
+            <option key={cat} value={cat}>{cat}</option>
+          ))}
+        </select>
+
+        {/* Toggle Vue */}
+        <div className="flex gap-2 bg-surface-container rounded-full p-1">
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`p-2 rounded-full transition-colors ${viewMode === 'grid' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'}`}
+          >
+            <span className="material-symbols-outlined">grid_3x3</span>
+          </button>
+          <button
+            onClick={() => setViewMode('list')}
+            className={`p-2 rounded-full transition-colors ${viewMode === 'list' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'}`}
+          >
+            <span className="material-symbols-outlined">list</span>
           </button>
         </div>
-      ) : (
+      </div>
+
+      {/* Affichage des plats */}
+      {filteredDishes.length === 0 ? (
+        <div className="text-center py-16 bg-surface-container-lowest rounded-2xl">
+          <span className="material-symbols-outlined text-4xl text-outline mb-4">restaurant_menu</span>
+          <p className="text-on-surface font-semibold text-lg">Aucun plat trouvé</p>
+          <p className="text-on-surface-variant text-sm">Créez votre premier plat pour commencer</p>
+        </div>
+      ) : viewMode === 'grid' ? (
+        // Vue Grille
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {dishes.map((dish) => (
-            <div key={dish.id} className={`bg-white rounded-xl shadow-md overflow-hidden ${!dish.is_available ? 'opacity-60' : ''}`}>
-              <div className="relative h-48 bg-gray-200">
-                <img
-                  src={dish.image_path || '/uploads/placeholder.jpg'}
-                  alt={dish.name}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23F4F1DE" width="400" height="300"/%3E%3Ctext fill="%23E07A5F" font-size="24" x="50%25" y="50%25" text-anchor="middle"%3E🍽️%3C/text%3E%3C/svg%3E';
-                  }}
-                />
-                {!dish.is_available && (
-                  <div className="absolute top-2 left-2 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                    Indisponible
+          {filteredDishes.map(dish => (
+            <div key={dish.id} className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 overflow-hidden hover:shadow-md transition-shadow">
+              {/* Image */}
+              <div className="aspect-video bg-surface-container overflow-hidden">
+                {dish.image_path ? (
+                  <img src={dish.image_path} alt={dish.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <span className="material-symbols-outlined text-3xl text-outline">image_not_supported</span>
                   </div>
                 )}
               </div>
 
-              <div className="p-4">
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-bold text-navy text-lg">{dish.name}</h3>
-                  <span className="text-terracotta font-bold">{formatPrice(dish.price_cents)}</span>
+              {/* Contenu */}
+              <div className="p-4 space-y-3">
+                <div>
+                  <h3 className="font-semibold text-on-surface">{dish.name}</h3>
+                  <p className="text-sm text-on-surface-variant line-clamp-2">{dish.description}</p>
                 </div>
-                
-                {dish.category && (
-                  <span className="inline-block bg-olive/20 text-olive px-2 py-1 rounded text-xs mb-2">
-                    {dish.category}
-                  </span>
-                )}
 
-                <p className="text-sm text-gray-600 mb-3 line-clamp-2">{dish.description}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-bold text-primary">{formatPrice(dish.price_cents)}</span>
+                  {dish.category && (
+                    <span className="bg-primary-container text-on-primary-container text-xs px-2 py-1 rounded-full">
+                      {dish.category}
+                    </span>
+                  )}
+                </div>
 
-                {dish.options && dish.options.length > 0 && (
-                  <p className="text-xs text-gray-500 mb-3">
-                    {dish.options.length} option(s)
-                  </p>
-                )}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={dish.is_available}
+                      readOnly
+                      className="w-4 h-4"
+                    />
+                    <span className="text-sm text-on-surface-variant">
+                      {dish.is_available ? 'Disponible' : 'Indisponible'}
+                    </span>
+                  </div>
+                </div>
 
-                <div className="flex space-x-2">
+                {/* Actions */}
+                <div className="flex gap-2 pt-2">
                   <button
                     onClick={() => handleOpenModal(dish)}
-                    className="flex-1 bg-navy text-white py-2 px-3 rounded-lg text-sm hover:bg-navy/90 transition-colors"
+                    className="flex-1 bg-surface-container hover:bg-surface-container-highest text-primary py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
                   >
-                    ✏️ Modifier
+                    <span className="material-symbols-outlined text-sm">edit</span>
+                    Modifier
                   </button>
                   <button
-                    onClick={() => handleToggleAvailability(dish)}
-                    className={`flex-1 py-2 px-3 rounded-lg text-sm transition-colors ${
-                      dish.is_available
-                        ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                        : 'bg-green-500 text-white hover:bg-green-600'
-                    }`}
+                    onClick={() => handleDeleteDish(dish.id)}
+                    className="flex-1 bg-error-container hover:bg-error/10 text-error py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
                   >
-                    {dish.is_available ? '👁️ Masquer' : '✅ Activer'}
-                  </button>
-                  <button
-                    onClick={() => handleDelete(dish.id)}
-                    className="bg-red-500 text-white py-2 px-3 rounded-lg text-sm hover:bg-red-600 transition-colors"
-                  >
-                    🗑️
+                    <span className="material-symbols-outlined text-sm">delete</span>
+                    Supprimer
                   </button>
                 </div>
-
-                {/* Bouton Notifier les clients */}
-                <button
-                  onClick={() => handleNotifyClients(dish.id)}
-                  disabled={notifying === dish.id}
-                  className="w-full mt-2 bg-gradient-to-r from-spice to-terracotta text-white py-2 px-3 rounded-lg text-sm hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-                >
-                  {notifying === dish.id ? (
-                    <>
-                      <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
-                      <span>Envoi en cours...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>📢</span>
-                      <span>Notifier les clients</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
           ))}
         </div>
+      ) : (
+        // Vue Liste
+        <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 overflow-hidden">
+          <table className="w-full">
+            <thead className="bg-surface-container-lowest border-b border-outline-variant/20">
+              <tr>
+                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Plat</th>
+                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Prix</th>
+                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Catégorie</th>
+                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Statut</th>
+                <th className="text-center py-4 px-6 font-semibold text-on-surface-variant text-sm">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredDishes.map(dish => (
+                <tr key={dish.id} className="border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors">
+                  <td className="py-4 px-6">
+                    <div className="flex gap-3 items-center">
+                      {dish.image_path && (
+                        <img src={dish.image_path} alt={dish.name} className="w-10 h-10 rounded-lg object-cover" />
+                      )}
+                      <div>
+                        <p className="font-semibold text-on-surface">{dish.name}</p>
+                        <p className="text-xs text-on-surface-variant line-clamp-1">{dish.description}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-4 px-6 font-semibold text-on-surface">{formatPrice(dish.price_cents)}</td>
+                  <td className="py-4 px-6 text-on-surface-variant">{dish.category || '-'}</td>
+                  <td className="py-4 px-6">
+                    <span className={`text-xs px-2 py-1 rounded-full font-semibold ${
+                      dish.is_available
+                        ? 'bg-tertiary-container text-on-tertiary-container'
+                        : 'bg-surface-container text-on-surface-variant'
+                    }`}>
+                      {dish.is_available ? 'Disponible' : 'Indisponible'}
+                    </span>
+                  </td>
+                  <td className="py-4 px-6">
+                    <div className="flex gap-2 justify-center">
+                      <button
+                        onClick={() => handleOpenModal(dish)}
+                        className="p-2 hover:bg-surface-container rounded-lg transition-colors text-primary"
+                      >
+                        <span className="material-symbols-outlined">edit</span>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteDish(dish.id)}
+                        className="p-2 hover:bg-error-container rounded-lg transition-colors text-error"
+                      >
+                        <span className="material-symbols-outlined">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
-      {/* Modal */}
+      {/* Modal Créer/Modifier */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <h2 className="text-2xl font-bold text-navy mb-6">
-              {editingDish ? 'Modifier le plat' : 'Nouveau plat'}
-            </h2>
+        <DishModal
+          dish={editingDish}
+          formData={formData}
+          setFormData={setFormData}
+          imagePreview={imagePreview}
+          handleImageChange={handleImageChange}
+          handleAddOption={handleAddOption}
+          handleRemoveOption={handleRemoveOption}
+          handleOptionChange={handleOptionChange}
+          handleSubmit={handleSubmit}
+          handleCloseModal={handleCloseModal}
+          submitting={submitting}
+          categories={categories}
+          error={errorMessage}
+        />
+      )}
+    </div>
+  );
+};
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                  {error}
-                </div>
-              )}
+// Composant Modal séparé
+const DishModal = ({
+  dish,
+  formData,
+  setFormData,
+  imagePreview,
+  handleImageChange,
+  handleAddOption,
+  handleRemoveOption,
+  handleOptionChange,
+  handleSubmit,
+  handleCloseModal,
+  submitting,
+  categories,
+  error
+}) => {
+  return (
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-outline-variant/20 sticky top-0 bg-white">
+          <h2 className="font-display font-bold text-2xl text-on-surface">
+            {dish ? 'Modifier le Plat' : 'Ajouter un Nouveau Plat'}
+          </h2>
+          <button
+            onClick={handleCloseModal}
+            className="p-1 hover:bg-surface-container rounded-lg transition-colors"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
 
+        {/* Contenu */}
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {error && (
+            <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-center gap-2">
+              <span className="material-symbols-outlined">error</span>
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Colonne Gauche - Image */}
+            <div className="space-y-4">
+              <label className="block font-semibold text-on-surface">Photo du Plat</label>
+              <div className="border-2 border-dashed border-outline-variant rounded-2xl p-8 text-center relative">
+                {imagePreview ? (
+                  <div className="space-y-2">
+                    <img src={imagePreview} alt="preview" className="w-full h-40 object-cover rounded-lg" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormData({ ...formData, image: null });
+                        setImagePreview(null);
+                      }}
+                      className="text-error text-sm font-medium hover:underline"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <span className="material-symbols-outlined text-4xl text-outline block">cloud_upload</span>
+                    <p className="text-sm text-on-surface-variant">
+                      Glissez-déposez une image ici ou
+                    </p>
+                    <label className="text-primary text-sm font-medium cursor-pointer hover:underline">
+                      parcourez
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-xs text-on-surface-variant">JPG, PNG (Max 5MB)</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Colonne Droite - Infos */}
+            <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-navy mb-2">Nom *</label>
+                <label className="block font-semibold text-on-surface text-sm mb-2">Nom du Plat *</label>
                 <input
                   type="text"
-                  name="name"
                   value={formData.name}
-                  onChange={handleChange}
-                  className="input-field"
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Ex: Couscous Royal"
                   required
+                  className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-navy mb-2">Description</label>
+                <label className="block font-semibold text-on-surface text-sm mb-2">Description</label>
                 <textarea
-                  name="description"
                   value={formData.description}
-                  onChange={handleChange}
-                  className="input-field"
-                  rows="3"
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Décrivez les ingrédients et la préparation..."
+                  rows={3}
+                  className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none resize-none"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-semibold text-navy mb-2">Prix (centimes) *</label>
+                  <label className="block font-semibold text-on-surface text-sm mb-2">Prix (DH) *</label>
                   <input
                     type="number"
-                    name="priceCents"
                     value={formData.priceCents}
-                    onChange={handleChange}
-                    className="input-field"
-                    placeholder="3500 (= 35,00 DH)"
+                    onChange={(e) => setFormData({ ...formData, priceCents: e.target.value })}
+                    placeholder="Ex: 120"
                     required
+                    className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    {formData.priceCents ? `${(formData.priceCents / 100).toFixed(2)} DH` : ''}
-                  </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-navy mb-2">Catégorie</label>
+                  <label className="block font-semibold text-on-surface text-sm mb-2">Catégorie *</label>
                   <select
-                    name="category"
                     value={formData.category}
-                    onChange={handleChange}
-                    className="input-field"
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    required
+                    className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
                   >
-                    <option value="">-- Sélectionner une catégorie --</option>
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
+                    <option value="">Sélectionner...</option>
+                    {categories.filter(c => c !== 'Tous').map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-navy mb-2">Image</label>
+              <div className="flex items-center justify-between">
+                <label className="font-semibold text-on-surface">Status: Disponible</label>
                 <input
-                  type="file"
-                  name="image"
-                  accept="image/*"
-                  onChange={handleChange}
-                  className="input-field"
+                  type="checkbox"
+                  checked={formData.is_available}
+                  onChange={(e) => setFormData({ ...formData, is_available: e.target.checked })}
+                  className="w-6 h-6 accent-tertiary"
                 />
-                <p className="text-xs text-gray-500 mt-1">JPG, PNG, GIF ou WebP (max 5MB)</p>
-                
-                {/* Prévisualisation de l'image */}
-                {imagePreview && (
-                  <div className="mt-3">
-                    <p className="text-xs font-semibold text-navy mb-2">Aperçu :</p>
-                    <img
-                      src={imagePreview}
-                      alt="Aperçu"
-                      className="w-full h-48 object-cover rounded-lg border-2 border-gray-200"
-                      onError={(e) => {
-                        e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23F4F1DE" width="400" height="300"/%3E%3Ctext fill="%23E07A5F" font-size="24" x="50%25" y="50%25" text-anchor="middle"%3E🍽️%3C/text%3E%3C/svg%3E';
-                      }}
-                    />
-                  </div>
-                )}
               </div>
-
-              {/* Toggle notification (seulement pour nouveau plat) */}
-              {!editingDish && (
-                <div className="bg-gradient-to-r from-spice/10 to-terracotta/10 border-2 border-spice/30 rounded-lg p-4">
-                  <div className="flex items-start space-x-3">
-                    <input
-                      type="checkbox"
-                      id="sendNotification"
-                      name="sendNotification"
-                      checked={formData.sendNotification}
-                      onChange={handleChange}
-                      className="mt-1 h-5 w-5 text-terracotta focus:ring-terracotta border-gray-300 rounded"
-                    />
-                    <div className="flex-1">
-                      <label htmlFor="sendNotification" className="font-semibold text-navy cursor-pointer block">
-                        📢 Informer les clients par E-mail et WhatsApp
-                      </label>
-                      <p className="text-xs text-gray-600 mt-1">
-                        Envoyer une notification automatique à tous les clients inscrits pour leur annoncer ce nouveau plat.
-                        L'envoi se fait en arrière-plan après la création.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex space-x-3 pt-4">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="flex-1 btn-outline"
-                  disabled={submitting}
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 btn-primary disabled:opacity-50"
-                  disabled={submitting}
-                >
-                  {submitting ? 'Enregistrement...' : (editingDish ? 'Modifier' : 'Créer')}
-                </button>
-              </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+
+          {/* Options */}
+          <div className="border-t border-outline-variant/20 pt-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-on-surface">Options Supplémentaires</h3>
+              <button
+                type="button"
+                onClick={handleAddOption}
+                className="text-primary text-sm font-medium flex items-center gap-1 hover:underline"
+              >
+                <span className="material-symbols-outlined text-lg">add</span>
+                Ajouter
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {formData.options.map(option => (
+                <div key={option.id} className="flex gap-3">
+                  <input
+                    type="text"
+                    value={option.name}
+                    onChange={(e) => handleOptionChange(option.id, 'name', e.target.value)}
+                    placeholder="Ex: Légumes supp."
+                    className="flex-1 px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    value={option.price_cents}
+                    onChange={(e) => handleOptionChange(option.id, 'price_cents', parseInt(e.target.value) || 0)}
+                    placeholder="Prix (DH)"
+                    className="w-24 px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveOption(option.id)}
+                    className="p-3 hover:bg-error-container rounded-lg transition-colors text-error"
+                  >
+                    <span className="material-symbols-outlined">delete</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Notification */}
+          {!dish && (
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="notify"
+                checked={formData.sendNotification}
+                onChange={(e) => setFormData({ ...formData, sendNotification: e.target.checked })}
+                className="w-4 h-4"
+              />
+              <label htmlFor="notify" className="text-sm text-on-surface">
+                Envoyer une notification aux clients (Email + WhatsApp)
+              </label>
+            </div>
+          )}
+
+          {/* Boutons */}
+          <div className="flex gap-3 pt-6 border-t border-outline-variant/20">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="flex-1 px-6 py-3 border border-outline-variant rounded-full hover:bg-surface-container transition-colors font-medium"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex-1 px-6 py-3 bg-primary hover:opacity-90 text-on-primary rounded-full font-medium disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+            >
+              {submitting ? (
+                <>
+                  <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full"></span>
+                  Enregistrement...
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined">check</span>
+                  {dish ? 'Modifier' : 'Créer'}
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

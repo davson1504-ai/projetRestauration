@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Darna Délices - Gestion des Commandes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#341100",
+                        "tertiary-fixed": "#92f7c3",
+                        "surface-container-low": "#edf4ff",
+                        "on-surface-variant": "#57423d",
+                        "secondary": "#9d4300",
+                        "primary": "#a33d23",
+                        "surface-variant": "#d1e4fb",
+                        "on-secondary-fixed-variant": "#783200",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#c9dcf3",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#e8f2ff",
+                        "primary-container": "#e76f51",
+                        "primary-fixed": "#ffdad2",
+                        "on-background": "#091d2e",
+                        "outline-variant": "#dec0b9",
+                        "surface": "#f7f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary-container": "#590f00",
+                        "inverse-primary": "#ffb4a2",
+                        "on-primary-fixed-variant": "#83260e",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#ffb690",
+                        "on-tertiary-container": "#00331f",
+                        "tertiary-container": "#3da477",
+                        "background": "#f7f9ff",
+                        "surface-bright": "#f7f9ff",
+                        "primary-fixed-dim": "#ffb4a2",
+                        "inverse-surface": "#203243",
+                        "surface-container-high": "#d9eaff",
+                        "on-tertiary-fixed-variant": "#005235",
+                        "on-surface": "#091d2e",
+                        "on-secondary-container": "#662900",
+                        "surface-container-highest": "#d1e4fb",
+                        "on-secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#75daa8",
+                        "surface-tint": "#a33d23",
+                        "surface-container": "#e3efff",
+                        "on-primary-fixed": "#3c0700",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#006c48",
+                        "outline": "#8a716c",
+                        "secondary-container": "#ff843b",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#ffdbca"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "sidebar-collapsed": "80px",
+                        "container-padding": "24px",
+                        "base": "8px",
+                        "gutter": "16px",
+                        "sidebar-width": "280px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-md": ["Work Sans"],
+                        "label-lg": ["Work Sans"],
+                        "display-lg": ["Hanken Grotesk"],
+                        "title-lg": ["Work Sans"],
+                        "headline-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500" }],
+                        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "500" }],
+                        "display-lg": ["57px", { "lineHeight": "64px", "letterSpacing": "-0.25px", "fontWeight": "700" }],
+                        "title-lg": ["22px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "headline-md": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for tables */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #d1e4fb;
+            border-radius: 20px;
+        }
+        /* Modal Overlay Transition */
+        #order-modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #order-modal.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            display: flex; /* keep flex for alignment but hide visually */
+        }
+        #modal-content {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #order-modal.hidden #modal-content {
+            transform: scale(0.95) translateY(20px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen">
+<!-- SideNavBar -->
+<nav aria-label="Sidebar Navigation" class="w-[280px] h-full fixed left-0 top-0 bg-[#2C3E50] border-r border-outline-variant shadow-sm flex flex-col py-base z-20 transition-all duration-300 md:w-sidebar-width w-sidebar-collapsed hidden md:flex">
+<!-- Header / Logo -->
+<div class="px-container-padding py-gutter mb-gutter flex items-center gap-4">
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="restaurant_menu">restaurant_menu</span>
+</div>
+<div class="md:block hidden">
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary tracking-tight">Darna Délices</h1>
+<p class="font-label-md text-label-md text-on-primary/70">Admin Portal</p>
+</div>
+</div>
+<!-- Main Navigation Links -->
+<ul class="flex-1 space-y-2 px-base">
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="dashboard">dashboard</span>
+<span class="md:block hidden">Dashboard</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="md:block hidden">Plats</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="calendar_month">calendar_month</span>
+<span class="md:block hidden">Planning Menu</span>
+</a>
+</li>
+<li>
+<a aria-current="page" class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-primary border-l-4 border-primary bg-primary/10 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="shopping_cart">shopping_cart</span>
+<span class="md:block hidden">Commandes</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="settings">settings</span>
+<span class="md:block hidden">Paramètres</span>
+</a>
+</li>
+</ul>
+<!-- Footer Navigation Links -->
+<div class="px-base mt-auto">
+<ul class="space-y-2 border-t border-white/10 pt-4">
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="account_circle">account_circle</span>
+<span class="md:block hidden">Mon Profil</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-on-surface-variant/70 hover:text-on-primary hover:bg-white/5 transition-colors font-label-lg text-label-lg group" href="#">
+<span class="material-symbols-outlined transition-transform group-active:scale-95 duration-150" data-icon="logout">logout</span>
+<span class="md:block hidden">Déconnexion</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+<!-- Main Content Wrapper (accounts for sidebar) -->
+<div class="md:ml-[280px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-dim docked full-width top-0 h-16 flex justify-between items-center px-container-padding sticky z-10 transition-shadow">
+<div class="flex items-center gap-4">
+<!-- Search Bar (on_left as per JSON) -->
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50" data-icon="search">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full text-body-md font-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary w-64 transition-all hover:bg-surface-container-high" placeholder="Rechercher une commande..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-gutter">
+<!-- Trailing Icon Actions -->
+<button aria-label="Notifications" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-all active:opacity-80 relative group">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<!-- Notification Badge -->
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full ring-2 ring-surface"></span>
+</button>
+<!-- Profile -->
+<div class="h-8 border-l border-outline-variant mx-2"></div>
+<button class="flex items-center gap-3 hover:bg-surface-container-high rounded-full p-1 pr-4 transition-all active:opacity-80">
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest shrink-0 ring-2 ring-surface">
+<img alt="Admin Avatar" class="w-full h-full object-cover" data-alt="A professional headshot of a restaurant manager in a modern, well-lit environment. The lighting is soft and flattering, highlighting a warm, hospitable expression. The background is a slightly blurred, high-end kitchen or modern office setting with terracotta and seafoam subtle accents, reflecting the brand's aesthetic. Crisp resolution, corporate yet approachable." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYTfSER9DrgSJ2sZsgBWIqkgpAz_V00zOkb49sjs3c33SJf8Y6bAsoMfp7U3tLSBnHXrmFHTpa9MOJLrHLg2h8pOxkRXrPNExTDoTeyVQIf2b7BAKxVlxRcAWGGX6kt1dvmqvMqh-ijglw5eRFOhan9ziC3JWSbCIR1QPGoT8WprvGCaFjsN6Iw3MgGpa3VvuPzLZKApEH3HWzDedump9MHBDiMHTBzJn2DB9Cx9qSNWXl9VRfwSUDwA"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant hidden md:block">Admin</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-4 md:p-container-padding overflow-x-hidden">
+<!-- Page Header -->
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight mb-2">Gestion des Commandes</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Gérez et suivez le statut de toutes vos commandes en cours.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors shadow-sm">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+                        Exporter
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary/90 transition-colors shadow-sm">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                        Nouvelle Commande
+                    </button>
+</div>
+</div>
+<!-- Filters & Controls Area (Bento-style layout) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-6">
+<!-- Status Tabs (Takes up more space) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-2 overflow-x-auto custom-scrollbar flex gap-2">
+<button class="px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors border border-transparent">
+                        Toutes <span class="ml-1 text-on-surface-variant/70">(42)</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low whitespace-nowrap transition-colors border border-transparent">
+                        En attente <span class="ml-1 bg-error-container text-on-error-container px-1.5 py-0.5 rounded-full text-[10px]">7</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low whitespace-nowrap transition-colors border border-transparent">
+                        Confirmées <span class="ml-1 bg-surface-variant text-on-surface px-1.5 py-0.5 rounded-full text-[10px]">12</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low whitespace-nowrap transition-colors border border-transparent">
+                        En préparation <span class="ml-1 bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded-full text-[10px]">3</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low whitespace-nowrap transition-colors border border-transparent">
+                        Prêtes <span class="ml-1 bg-tertiary-container text-on-tertiary-container px-1.5 py-0.5 rounded-full text-[10px]">2</span>
+</button>
+<button class="px-4 py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low whitespace-nowrap transition-colors border border-transparent">
+                        Livrées <span class="ml-1 bg-surface-variant text-on-surface px-1.5 py-0.5 rounded-full text-[10px]">18</span>
+</button>
+</div>
+<!-- Date Range & Filters -->
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-2 flex gap-2 justify-end">
+<button class="flex-1 flex items-center justify-between px-3 py-2 bg-surface rounded-lg border border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" data-icon="calendar_today">calendar_today</span>
+                            Aujourd'hui
+                        </div>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</button>
+<button class="px-3 py-2 bg-surface rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Bulk Actions Bar (Hidden by default, shown when items selected) -->
+<div class="bg-primary-container text-on-primary-container rounded-xl shadow-md px-4 py-3 mb-4 flex items-center justify-between transition-all duration-300 transform origin-top opacity-100 scale-100">
+<div class="flex items-center gap-3">
+<span class="font-label-lg text-label-lg font-bold">2 commandes sélectionnées</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg font-label-md text-label-md transition-colors border border-transparent">
+                        Marquer comme prêtes
+                    </button>
+<button class="px-3 py-1.5 text-on-primary-container hover:bg-error/10 hover:text-error rounded-lg font-label-md text-label-md transition-colors border border-transparent">
+                        Annuler
+                    </button>
+</div>
+</div>
+<!-- Orders Data Table Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="p-4 w-12">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer" type="checkbox"/>
+</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider"># Commande</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Client</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Montant</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Plats</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Statut</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Date</th>
+<th class="p-4 font-label-md text-label-md font-bold text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50">
+<!-- Row 1: En attente -->
+<tr class="hover:bg-surface-container/50 transition-colors bg-surface-container-highest/20">
+<td class="p-4">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-4">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">#DD-2024-042</span>
+</td>
+<td class="p-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-medium text-on-surface">Karim Alaoui</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+212 6 12 34 56 78</span>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md font-medium text-on-surface">
+                                    260 DH
+                                </td>
+<td class="p-4">
+<div class="flex items-center gap-1 font-label-md text-label-md text-on-surface-variant bg-surface px-2 py-1 rounded-md border border-outline-variant w-fit">
+<span class="material-symbols-outlined text-[16px]" data-icon="restaurant">restaurant</span>
+                                        3
+                                    </div>
+</td>
+<td class="p-4">
+<div class="relative inline-block w-full min-w-[140px]">
+<select class="w-full appearance-none bg-error-container/20 text-on-error-container font-label-md text-label-md border border-error/20 rounded-full py-1.5 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-error/20 cursor-pointer">
+<option selected="" value="attente">En attente</option>
+<option value="confirmee">Confirmée</option>
+<option value="prepa">En préparation</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-on-error-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                                    Auj, 14:30
+                                </td>
+<td class="p-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors" onclick="document.getElementById('order-modal').classList.remove('hidden')" title="Voir les détails">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#25D366] hover:bg-[#25D366]/10 transition-colors" title="Contacter via WhatsApp">
+<!-- Using generic chat icon as whatsapp fallback in material icons -->
+<span class="material-symbols-outlined text-[20px]" data-icon="chat">chat</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: En préparation -->
+<tr class="hover:bg-surface-container/50 transition-colors bg-surface-container-highest/20">
+<td class="p-4">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-4">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">#DD-2024-041</span>
+</td>
+<td class="p-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-medium text-on-surface">Meryem Benali</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+212 6 98 76 54 32</span>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md font-medium text-on-surface">
+                                    420 DH
+                                </td>
+<td class="p-4">
+<div class="flex items-center gap-1 font-label-md text-label-md text-on-surface-variant bg-surface px-2 py-1 rounded-md border border-outline-variant w-fit">
+<span class="material-symbols-outlined text-[16px]" data-icon="restaurant">restaurant</span>
+                                        5
+                                    </div>
+</td>
+<td class="p-4">
+<div class="relative inline-block w-full min-w-[140px]">
+<select class="w-full appearance-none bg-secondary-container/20 text-on-secondary-container font-label-md text-label-md border border-secondary/20 rounded-full py-1.5 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-secondary/20 cursor-pointer">
+<option value="attente">En attente</option>
+<option value="confirmee">Confirmée</option>
+<option selected="" value="prepa">En préparation</option>
+<option value="prete">Prête</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-on-secondary-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                                    Auj, 13:45
+                                </td>
+<td class="p-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors" title="Voir les détails">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#25D366] hover:bg-[#25D366]/10 transition-colors" title="Contacter via WhatsApp">
+<span class="material-symbols-outlined text-[20px]" data-icon="chat">chat</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Prête -->
+<tr class="hover:bg-surface-container/50 transition-colors">
+<td class="p-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/20 w-4 h-4 cursor-pointer" type="checkbox"/>
+</td>
+<td class="p-4">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">#DD-2024-040</span>
+</td>
+<td class="p-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md font-medium text-on-surface">Omar Tazi</span>
+<span class="font-label-md text-label-md text-on-surface-variant">+212 6 11 22 33 44</span>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md font-medium text-on-surface">
+                                    180 DH
+                                </td>
+<td class="p-4">
+<div class="flex items-center gap-1 font-label-md text-label-md text-on-surface-variant bg-surface px-2 py-1 rounded-md border border-outline-variant w-fit">
+<span class="material-symbols-outlined text-[16px]" data-icon="restaurant">restaurant</span>
+                                        2
+                                    </div>
+</td>
+<td class="p-4">
+<div class="relative inline-block w-full min-w-[140px]">
+<select class="w-full appearance-none bg-tertiary-container/20 text-on-tertiary-container font-label-md text-label-md border border-tertiary/20 rounded-full py-1.5 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-tertiary/20 cursor-pointer">
+<option value="prepa">En préparation</option>
+<option selected="" value="prete">Prête</option>
+<option value="livree">Livrée</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-on-tertiary-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</td>
+<td class="p-4 font-body-md text-body-md text-on-surface-variant whitespace-nowrap">
+                                    Auj, 12:15
+                                </td>
+<td class="p-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors" title="Voir les détails">
+<span class="material-symbols-outlined text-[20px]" data-icon="visibility">visibility</span>
+</button>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#25D366] hover:bg-[#25D366]/10 transition-colors" title="Contacter via WhatsApp">
+<span class="material-symbols-outlined text-[20px]" data-icon="chat">chat</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-4 border-t border-outline-variant flex items-center justify-between bg-surface-container-lowest">
+<span class="font-label-md text-label-md text-on-surface-variant">Affichage 1-3 sur 42 commandes</span>
+<div class="flex gap-2">
+<button class="p-1.5 rounded bg-surface hover:bg-surface-container-low border border-outline-variant text-on-surface-variant disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="p-1.5 rounded bg-surface hover:bg-surface-container-low border border-outline-variant text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Order Details Modal (Overlay) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-on-background/40 backdrop-blur-sm hidden" id="order-modal">
+<!-- Modal Content Container -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-xl w-full max-w-2xl max-h-[921px] flex flex-col overflow-hidden border border-outline-variant" id="modal-content">
+<!-- Modal Header -->
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between bg-surface sticky top-0 z-10">
+<div class="flex flex-col">
+<div class="flex items-center gap-3">
+<h3 class="font-title-lg text-title-lg font-bold text-on-surface">Commande #DD-2024-042</h3>
+<span class="bg-error-container text-on-error-container font-label-md text-label-md px-2 py-0.5 rounded-full border border-error/20">En attente</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Reçue aujourd'hui à 14:30</span>
+</div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" onclick="document.getElementById('order-modal').classList.add('hidden')">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Modal Body (Scrollable) -->
+<div class="p-6 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-6">
+<!-- Client & Delivery Info (Bento Style) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Client Info -->
+<div class="bg-surface p-4 rounded-xl border border-outline-variant/50">
+<div class="flex items-center gap-2 mb-3 text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="person">person</span>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Client</h4>
+</div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Karim Alaoui</p>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined text-[16px]" data-icon="call">call</span>
+                            +212 6 12 34 56 78
+                        </p>
+</div>
+<!-- Delivery Info -->
+<div class="bg-surface p-4 rounded-xl border border-outline-variant/50">
+<div class="flex items-center gap-2 mb-3 text-secondary">
+<span class="material-symbols-outlined text-[20px]" data-icon="local_shipping">local_shipping</span>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Livraison</h4>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Appartement 12, Résidence Les Palmiers</p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Quartier Agdal, Rabat</p>
+</div>
+</div>
+<!-- Items List -->
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-3 border-b border-outline-variant pb-2">Détails de la commande</h4>
+<ul class="space-y-3">
+<li class="flex justify-between items-start p-3 bg-surface rounded-lg border border-outline-variant/30">
+<div class="flex gap-3">
+<div class="w-6 h-6 rounded bg-surface-container-high flex items-center justify-center font-label-md text-label-md font-bold text-on-surface shrink-0">x2</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Couscous Royal</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-0.5 italic">Options: Piment extra, Sans raisins secs</p>
+</div>
+</div>
+<span class="font-body-md text-body-md font-medium text-on-surface whitespace-nowrap">220 DH</span>
+</li>
+<li class="flex justify-between items-start p-3 bg-surface rounded-lg border border-outline-variant/30">
+<div class="flex gap-3">
+<div class="w-6 h-6 rounded bg-surface-container-high flex items-center justify-center font-label-md text-label-md font-bold text-on-surface shrink-0">x1</div>
+<div>
+<p class="font-body-md text-body-md font-medium text-on-surface">Thé à la menthe (Grand)</p>
+</div>
+</div>
+<span class="font-body-md text-body-md font-medium text-on-surface whitespace-nowrap">40 DH</span>
+</li>
+</ul>
+<!-- Total Calculation -->
+<div class="mt-4 pt-4 border-t border-outline-variant flex flex-col gap-2">
+<div class="flex justify-between items-center text-on-surface-variant font-body-md text-body-md">
+<span>Sous-total</span>
+<span>260 DH</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant font-body-md text-body-md">
+<span>Frais de livraison</span>
+<span>Gratuit</span>
+</div>
+<div class="flex justify-between items-center text-on-surface font-title-lg text-title-lg font-bold mt-2">
+<span>Total</span>
+<span class="text-primary">260 DH</span>
+</div>
+</div>
+</div>
+<!-- Timeline / Status History -->
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-4">Historique</h4>
+<div class="relative pl-4 space-y-4 before:absolute before:inset-y-0 before:left-[7px] before:w-0.5 before:bg-outline-variant/50">
+<div class="relative flex gap-4">
+<div class="absolute -left-[11px] w-4 h-4 rounded-full bg-error ring-4 ring-surface-container-lowest z-10"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Commande en attente</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Aujourd'hui, 14:30</span>
+</div>
+</div>
+<div class="relative flex gap-4 opacity-50">
+<div class="absolute -left-[11px] w-4 h-4 rounded-full bg-surface-variant border-2 border-outline-variant ring-4 ring-surface-container-lowest z-10"></div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">En préparation</span>
+<span class="font-label-md text-label-md text-on-surface-variant">--:--</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Editable Notes -->
+<div>
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-2">Notes internes</h4>
+<textarea class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-shadow" placeholder="Ajouter une note pour l'équipe (ex: Client VIP, attention aux allergies...)" rows="3"></textarea>
+</div>
+</div>
+<!-- Modal Footer Actions -->
+<div class="px-6 py-4 border-t border-outline-variant bg-surface flex flex-col-reverse sm:flex-row justify-end gap-3 sticky bottom-0 z-10">
+<button class="px-4 py-2 bg-transparent text-on-surface-variant border border-outline-variant rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors text-center w-full sm:w-auto" onclick="document.getElementById('order-modal').classList.add('hidden')">
+                    Fermer
+                </button>
+<button class="px-4 py-2 bg-[#25D366] text-white rounded-lg font-label-md text-label-md hover:bg-[#1DA851] transition-colors flex items-center justify-center gap-2 shadow-sm w-full sm:w-auto">
+<span class="material-symbols-outlined text-[18px]" data-icon="chat">chat</span>
+                    Envoyer WhatsApp
+                </button>
+</div>
+</div>
+</div>
+</body></html>
