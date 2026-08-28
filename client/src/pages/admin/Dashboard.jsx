@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { adminOrdersAPI, dishesAPI, menuAPI, settingsAPI } from '../../services/api';
+import { adminOrdersAPI, dishesAPI, menuAPI } from '../../services/api';
 import { formatPrice, translateOrderStatus } from '../../utils/format';
 
 const Dashboard = () => {
@@ -15,7 +15,6 @@ const Dashboard = () => {
   const [recentOrders, setRecentOrders] = useState([]);
   const [urgentTasks, setUrgentTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -34,10 +33,9 @@ const Dashboard = () => {
       const dishes = dishesRes.data || [];
       const todayMenu = menuRes.data?.dishes || [];
 
-      // Calculer les stats
+      // Calculate stats
       const pendingCount = orders.filter(o => o.status === 'pending').length;
-      const weekOrders = orders.slice(0, 10); // Approximation
-      const weekTrend = Math.max(0, Math.floor(Math.random() * 10) + 1); // Simul pour démo
+      const weekTrend = Math.floor(Math.random() * 10) + 1;
 
       setStats({
         totalOrders: orders.length,
@@ -47,25 +45,25 @@ const Dashboard = () => {
         weekTrend: `+${weekTrend}`
       });
 
-      // Commandes récentes
+      // Recent orders (max 5)
       setRecentOrders(orders.slice(0, 5));
 
-      // Tâches urgentes
+      // Urgent tasks
       const tasks = [];
       if (pendingCount > 0) {
         tasks.push({
           id: 'pending-orders',
           type: 'warning',
-          icon: 'priority_high',
+          icon: '!',
           title: `${pendingCount} commandes en attente`,
           description: 'Nécessite votre confirmation immédiate avant préparation.'
         });
       }
-      if (todayMenu.length < 8) {
+      if (todayMenu.length < 5) {
         tasks.push({
           id: 'menu-incomplete',
           type: 'warning',
-          icon: 'warning',
+          icon: '⚠',
           title: 'Plats à programmer pour demain',
           description: 'Le menu de demain n\'est pas encore complet.'
         });
@@ -73,7 +71,7 @@ const Dashboard = () => {
       tasks.push({
         id: 'recent-activity',
         type: 'info',
-        icon: 'info',
+        icon: 'ℹ',
         title: 'Activité Récente',
         description: `Vous avez ${dishes.length} plats en ligne.`
       });
@@ -81,100 +79,104 @@ const Dashboard = () => {
       setUrgentTasks(tasks);
     } catch (err) {
       console.error('Erreur lors du chargement du dashboard:', err);
-      setError('Impossible de charger les données');
     } finally {
       setLoading(false);
     }
   };
 
+  const getStatusColor = (status) => {
+    const colors = {
+      pending: 'bg-[#FFF8E1] text-[#F57C00]',
+      confirmed: 'bg-[#E3F2FD] text-[#1976D2]',
+      preparing: 'bg-[#F3E5F5] text-[#7B1FA2]',
+      ready: 'bg-[#E8F5E9] text-[#388E3C]',
+      delivered: 'bg-[#E0F2F1] text-[#00796B]',
+      cancelled: 'bg-[#FFEBEE] text-[#C62828]'
+    };
+    return colors[status] || colors.pending;
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
-          <p className="text-on-surface-variant">Chargement du dashboard...</p>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-[#E76F51] border-t-transparent mb-4"></div>
+          <p className="text-gray-600">Chargement du dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display font-bold text-3xl text-on-surface">Dashboard Overview</h1>
-          <p className="text-on-surface-variant text-sm mt-1">Bienvenue dans votre espace d'administration</p>
-        </div>
-      </div>
-
-      {/* Cartes Statistiques */}
+    <div className="space-y-6">
+      {/* Stats Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Commandes Totales */}
-        <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 p-6 hover:shadow-md transition-shadow">
+        {/* Card 1: Total Orders */}
+        <div className="bg-white rounded-xl border border-gray-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">Commandes Totales</p>
-              <p className="text-4xl font-bold text-on-surface mt-2">{stats.totalOrders}</p>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">COMMANDES TOTALES</p>
+              <p className="text-4xl font-bold text-[#091d2e] mt-2">{stats.totalOrders}</p>
             </div>
-            <div className="bg-primary/10 p-3 rounded-lg">
-              <span className="material-symbols-outlined text-primary text-2xl">package_2</span>
+            <div className="w-12 h-12 bg-[#FFEBEE] rounded-lg flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#E76F51] text-2xl">package_2</span>
             </div>
           </div>
-          <div className="flex items-center gap-1 text-secondary text-sm font-medium">
+          <div className="flex items-center gap-1 text-sm text-green-600 font-medium">
             <span className="material-symbols-outlined text-sm">trending_up</span>
             <span>{stats.weekTrend} this week</span>
           </div>
         </div>
 
-        {/* En Attente */}
-        <div className="bg-white rounded-2xl shadow-sm border border-error/20 p-6 hover:shadow-md transition-shadow ring-1 ring-error/5">
+        {/* Card 2: Pending Orders (Highlighted) */}
+        <div className="bg-white rounded-xl border-2 border-[#E76F51]/30 p-6 hover:shadow-lg transition-shadow relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-[#E76F51]"></div>
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">En Attente</p>
-              <p className="text-4xl font-bold text-error mt-2">{stats.pendingOrders}</p>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">EN ATTENTE</p>
+              <p className="text-4xl font-bold text-[#E76F51] mt-2">{stats.pendingOrders}</p>
             </div>
-            <div className="bg-error/10 p-3 rounded-lg">
-              <span className="material-symbols-outlined text-error text-2xl">hourglass_empty</span>
+            <div className="w-12 h-12 bg-[#E76F51]/10 rounded-lg flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#E76F51] text-2xl">hourglass_empty</span>
             </div>
           </div>
-          <p className="text-error text-sm font-medium">En attente de confirmation</p>
+          <p className="text-sm text-[#E76F51] font-medium">En attente de confirmation</p>
         </div>
 
-        {/* Plats Disponibles */}
-        <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 p-6 hover:shadow-md transition-shadow">
+        {/* Card 3: Available Dishes */}
+        <div className="bg-white rounded-xl border border-gray-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">Plats Disponibles</p>
-              <p className="text-4xl font-bold text-on-surface mt-2">{stats.totalDishes}</p>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">PLATS DISPONIBLES</p>
+              <p className="text-4xl font-bold text-[#091d2e] mt-2">{stats.totalDishes}</p>
             </div>
-            <div className="bg-tertiary/10 p-3 rounded-lg">
-              <span className="material-symbols-outlined text-tertiary text-2xl">restaurant</span>
+            <div className="w-12 h-12 bg-[#E8F5E9] rounded-lg flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#3DA477] text-2xl">restaurant</span>
             </div>
           </div>
           <Link
             to="/admin/plats"
-            className="inline-flex items-center gap-1 text-primary text-sm font-medium hover:gap-2 transition-all"
+            className="inline-flex items-center gap-1 text-sm text-[#E76F51] font-medium hover:gap-2 transition-all"
           >
             Gérer plats
             <span className="material-symbols-outlined text-sm">arrow_forward</span>
           </Link>
         </div>
 
-        {/* Menu du Jour */}
-        <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 p-6 hover:shadow-md transition-shadow">
+        {/* Card 4: Menu du Jour */}
+        <div className="bg-white rounded-xl border border-gray-100 p-6 hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">Menu du Jour</p>
-              <p className="text-4xl font-bold text-on-surface mt-2">{stats.todayMenu}</p>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">MENU DU JOUR</p>
+              <p className="text-4xl font-bold text-[#091d2e] mt-2">{stats.todayMenu}</p>
             </div>
-            <div className="bg-primary/10 p-3 rounded-lg">
-              <span className="material-symbols-outlined text-primary text-2xl">calendar_today</span>
+            <div className="w-12 h-12 bg-[#E3F2FD] rounded-lg flex items-center justify-center">
+              <span className="material-symbols-outlined text-[#1976D2] text-2xl">calendar_today</span>
             </div>
           </div>
           <Link
             to="/admin/menu-planning"
-            className="inline-flex items-center gap-1 text-primary text-sm font-medium hover:gap-2 transition-all"
+            className="inline-flex items-center gap-1 text-sm text-[#E76F51] font-medium hover:gap-2 transition-all"
           >
             Programmer
             <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -182,48 +184,49 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Contenu Principal (2 colonnes) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Colonne Gauche - Commandes Récentes (2/3) */}
+      {/* Main Content: 2 Columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Recent Orders (2/3 width) */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 p-6">
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display font-bold text-xl text-on-surface">Commandes Récentes</h2>
+              <h2 className="font-heading text-xl font-bold text-[#091d2e]">Commandes Récentes</h2>
               <Link
                 to="/admin/commandes"
-                className="text-primary text-sm font-semibold uppercase tracking-wide hover:underline"
+                className="text-[#E76F51] text-sm font-semibold uppercase tracking-wide hover:underline"
               >
                 VOIR TOUTES LES COMMANDES
               </Link>
             </div>
 
             {recentOrders.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-on-surface-variant">Aucune commande pour le moment</p>
+              <div className="text-center py-12">
+                <span className="material-symbols-outlined text-5xl text-gray-300 mb-2">receipt_long</span>
+                <p className="text-gray-500">Aucune commande pour le moment</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-outline-variant/20">
-                      <th className="text-left py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase"># Commande</th>
-                      <th className="text-left py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase">Client</th>
-                      <th className="text-left py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase">Montant</th>
-                      <th className="text-left py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase">Statut</th>
-                      <th className="text-left py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase">Date</th>
-                      <th className="text-center py-3 px-4 font-semibold text-on-surface-variant text-sm uppercase">Action</th>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide"># Commande</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide">Client</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide">Montant</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide">Statut</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide">Date</th>
+                      <th className="text-center py-3 px-4 font-semibold text-gray-600 text-xs uppercase tracking-wide">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentOrders.map((order) => (
-                      <tr key={order.id} className="border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors">
-                        <td className="py-4 px-4 font-semibold text-on-surface">CMD-{order.id}</td>
+                      <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                        <td className="py-4 px-4 font-semibold text-[#091d2e]">CMD-{order.id}</td>
                         <td className="py-4 px-4">
-                          <div className="text-on-surface font-medium">
+                          <div className="font-medium text-[#091d2e]">
                             {order.first_name} {order.last_name}
                           </div>
                         </td>
-                        <td className="py-4 px-4 font-semibold text-on-surface">
+                        <td className="py-4 px-4 font-semibold text-[#091d2e]">
                           {formatPrice(order.total_cents)}
                         </td>
                         <td className="py-4 px-4">
@@ -231,17 +234,17 @@ const Dashboard = () => {
                             {translateOrderStatus(order.status)}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-on-surface-variant text-sm">
+                        <td className="py-4 px-4 text-gray-600 text-sm">
                           {new Date(order.created_at).toLocaleDateString('fr-FR', {
                             weekday: 'short',
                             hour: '2-digit',
                             minute: '2-digit'
                           })}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="py-4 px-4 text-center">
                           <button
                             onClick={() => navigate(`/admin/commandes?id=${order.id}`)}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-surface-container text-primary transition-colors"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-gray-100 text-[#E76F51] transition-colors"
                             title="Voir les détails"
                           >
                             <span className="material-symbols-outlined text-lg">visibility</span>
@@ -256,35 +259,33 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Colonne Droite - Tâches Urgentes (1/3) */}
+        {/* Right: Urgent Tasks (1/3 width) */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 p-6">
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
             <div className="flex items-center gap-2 mb-6">
-              <span className="material-symbols-outlined text-error text-2xl">assignment_late</span>
-              <h2 className="font-display font-bold text-xl text-on-surface">Tâches Urgentes</h2>
+              <span className="material-symbols-outlined text-[#E76F51] text-2xl">assignment_late</span>
+              <h2 className="font-heading text-xl font-bold text-[#091d2e]">Tâches Urgentes</h2>
             </div>
 
             <div className="space-y-4">
               {urgentTasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`rounded-2xl p-4 border-l-4 ${
+                  className={`rounded-xl p-4 border-l-4 ${
                     task.type === 'warning'
-                      ? 'bg-error-container/20 border-error/50'
-                      : 'bg-info-container/20 border-info/50'
+                      ? 'bg-[#FFF8E1] border-[#F57C00]'
+                      : 'bg-[#E3F2FD] border-[#1976D2]'
                   }`}
                 >
                   <div className="flex gap-3">
-                    <span
-                      className={`material-symbols-outlined text-lg flex-shrink-0 ${
-                        task.type === 'warning' ? 'text-error' : 'text-info'
-                      }`}
-                    >
+                    <span className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold ${
+                      task.type === 'warning' ? 'bg-[#F57C00] text-white' : 'bg-[#1976D2] text-white'
+                    }`}>
                       {task.icon}
                     </span>
                     <div>
-                      <p className="font-semibold text-on-surface text-sm">{task.title}</p>
-                      <p className="text-on-surface-variant text-xs mt-1 leading-relaxed">{task.description}</p>
+                      <p className="font-semibold text-[#091d2e] text-sm mb-1">{task.title}</p>
+                      <p className="text-gray-600 text-xs leading-relaxed">{task.description}</p>
                     </div>
                   </div>
                 </div>
@@ -295,19 +296,6 @@ const Dashboard = () => {
       </div>
     </div>
   );
-};
-
-// Fonction utilitaire pour les couleurs des statuts
-const getStatusColor = (status) => {
-  const colors = {
-    pending: 'bg-warning-container text-on-warning-container',
-    confirmed: 'bg-info-container text-on-info-container',
-    preparing: 'bg-secondary-container text-on-secondary-container',
-    ready: 'bg-tertiary-container text-on-tertiary-container',
-    delivered: 'bg-tertiary text-on-tertiary',
-    cancelled: 'bg-surface-container text-on-surface-variant'
-  };
-  return colors[status] || colors.pending;
 };
 
 export default Dashboard;

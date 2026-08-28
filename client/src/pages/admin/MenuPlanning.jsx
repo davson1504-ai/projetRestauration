@@ -1,13 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { dishesAPI, adminMenuAPI } from '../../services/api';
+import React, { useState, useEffect } from 'react';
+import { adminMenuAPI, dishesAPI } from '../../services/api';
 import { formatPrice } from '../../utils/format';
 
 const MenuPlanning = () => {
-  const [dishes, setDishes] = useState([]);
-  const [planning, setPlanning] = useState([]);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [menuDishes, setMenuDishes] = useState([]);
+  const [availableDishes, setAvailableDishes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Tous');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const categories = ['Tous', 'Entrées', 'Plats principaux', 'Desserts', 'Boissons'];
 
   useEffect(() => {
     fetchData();
@@ -15,180 +20,242 @@ const MenuPlanning = () => {
 
   const fetchData = async () => {
     try {
-      const [dishesRes, planningRes] = await Promise.all([
-        dishesAPI.getAll(),
-        adminMenuAPI.getPlanning(selectedDate, selectedDate)
+      setLoading(true);
+      const [menuRes, dishesRes] = await Promise.all([
+        adminMenuAPI.getPlanning(selectedDate, selectedDate),
+        dishesAPI.getAll()
       ]);
-      
-      setDishes(dishesRes.data.filter(d => d.is_available));
-      setPlanning(planningRes.data);
-    } catch (err) {
-      console.error('Erreur:', err);
+
+      setMenuDishes(menuRes.data?.dishes || []);
+      setAvailableDishes(dishesRes.data || []);
+    } catch (error) {
+      console.error('Erreur:', error);
+      setErrorMessage('Erreur lors du chargement');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAddDish = async (dishId) => {
+  const handleAddToMenu = async (dishId) => {
     try {
-      await adminMenuAPI.addToPlanning({ dishId, date: selectedDate });
-      await fetchData();
-      setShowModal(false);
-    } catch (err) {
-      alert(err.response?.data?.error || 'Erreur lors de l\'ajout');
+      await adminMenuAPI.addToPlanning({ date: selectedDate, dishId });
+      setSuccessMessage('Plat ajouté au menu');
+      setTimeout(() => setSuccessMessage(''), 2000);
+      fetchData();
+    } catch (error) {
+      setErrorMessage(error.response?.data?.error || 'Erreur lors de l\'ajout');
+      setTimeout(() => setErrorMessage(''), 3000);
     }
   };
 
-  const handleRemoveDish = async (planningId) => {
-    if (!confirm('Retirer ce plat du menu de ce jour ?')) return;
-
+  const handleRemoveFromMenu = async (menuPlanningId) => {
     try {
-      await adminMenuAPI.removeFromPlanning(planningId);
-      await fetchData();
-    } catch (err) {
-      alert('Erreur lors de la suppression');
+      await adminMenuAPI.removeFromPlanning(menuPlanningId);
+      setSuccessMessage('Plat retiré du menu');
+      setTimeout(() => setSuccessMessage(''), 2000);
+      fetchData();
+    } catch (error) {
+      setErrorMessage('Erreur lors de la suppression');
+      setTimeout(() => setErrorMessage(''), 3000);
     }
   };
 
-  const dishesInMenu = planning.map(p => p.dish_id);
-  const availableDishes = dishes.filter(d => !dishesInMenu.includes(d.id));
+  const handleTodayClick = () => {
+    setSelectedDate(new Date().toISOString().split('T')[0]);
+  };
+
+  const filteredAvailableDishes = availableDishes.filter(dish => {
+    const matchSearch = dish.name?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchCategory = selectedCategory === 'Tous' || dish.category === selectedCategory;
+    const notInMenu = !menuDishes.some(md => md.dish_id === dish.id);
+    return matchSearch && matchCategory && notInMenu;
+  });
 
   if (loading) {
     return (
-      <div className="text-center py-16">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-terracotta border-t-transparent"></div>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-[#E76F51] border-t-transparent mb-4"></div>
+          <p className="text-gray-600">Chargement...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-navy mb-4">Planning du Menu</h2>
-        
-        {/* Sélecteur de date */}
-        <div className="flex items-center space-x-4">
-          <label className="font-semibold text-navy">Date :</label>
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="input-field max-w-xs"
-          />
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-heading font-bold text-3xl text-[#091d2e]">Planning Menu</h1>
+          <p className="text-gray-600 text-sm mt-1">Organisez le menu du jour</p>
+        </div>
+        <div className="flex gap-3">
           <button
-            onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-            className="btn-outline"
+            onClick={handleTodayClick}
+            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium flex items-center gap-2"
           >
+            <span className="material-symbols-outlined text-lg">today</span>
             Aujourd'hui
           </button>
         </div>
       </div>
 
-      {/* Menu du jour sélectionné */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold text-navy">
-            Menu du {new Date(selectedDate).toLocaleDateString('fr-MA', { 
-              weekday: 'long', 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
-          </h3>
-          <button
-            onClick={() => setShowModal(true)}
-            className="btn-primary"
-          >
-            ➕ Ajouter un plat
-          </button>
+      {/* Messages */}
+      {successMessage && (
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl flex items-center gap-2">
+          <span className="material-symbols-outlined">check_circle</span>
+          <span>{successMessage}</span>
         </div>
+      )}
+      {errorMessage && (
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-center gap-2">
+          <span className="material-symbols-outlined">error</span>
+          <span>{errorMessage}</span>
+        </div>
+      )}
 
-        {planning.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-gray-600 mb-4">Aucun plat programmé pour cette date</p>
-            <button onClick={() => setShowModal(true)} className="btn-secondary">
-              Ajouter des plats
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {planning.map((item) => (
-              <div key={item.id} className="border-2 border-gray-200 rounded-lg p-4 hover:border-terracotta transition-colors">
-                <div className="flex items-start justify-between mb-2">
-                  <h4 className="font-bold text-navy">{item.name}</h4>
-                  <button
-                    onClick={() => handleRemoveDish(item.id)}
-                    className="text-red-500 hover:text-red-700"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <p className="text-terracotta font-semibold mb-2">{formatPrice(item.price_cents)}</p>
-                {item.image_path && (
-                  <img
-                    src={item.image_path}
-                    alt={item.name}
-                    className="w-full h-32 object-cover rounded"
-                    onError={(e) => {
-                      e.target.style.display = 'none';
-                    }}
-                  />
-                )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Menu du jour */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Date Selector */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <div className="flex items-center gap-4">
+              <span className="material-symbols-outlined text-[#E76F51] text-2xl">calendar_today</span>
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-gray-600 mb-2">Date du menu</label>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
+                />
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Modal d'ajout */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-navy">Ajouter au menu du jour</h2>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
-                ✕
-              </button>
+              <div className="text-right">
+                <p className="text-sm text-gray-600">Plats programmés</p>
+                <p className="text-3xl font-bold text-[#E76F51]">{menuDishes.length}</p>
+              </div>
             </div>
+          </div>
 
-            {availableDishes.length === 0 ? (
-              <p className="text-center text-gray-600 py-8">
-                Tous les plats disponibles sont déjà dans le menu
-              </p>
+          {/* Menu Items */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <h2 className="font-heading font-bold text-xl text-[#091d2e] mb-4">Menu du Jour</h2>
+
+            {menuDishes.length === 0 ? (
+              <div className="text-center py-12">
+                <span className="material-symbols-outlined text-5xl text-gray-300 mb-2">restaurant</span>
+                <p className="text-gray-600 font-medium">Aucun plat programmé</p>
+                <p className="text-sm text-gray-500 mt-1">Ajoutez des plats depuis la liste disponible</p>
+              </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {availableDishes.map((dish) => (
-                  <div key={dish.id} className="border-2 border-gray-200 rounded-lg p-4 hover:border-terracotta transition-colors">
-                    <h4 className="font-bold text-navy mb-1">{dish.name}</h4>
-                    <p className="text-sm text-gray-600 mb-2 line-clamp-2">{dish.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-terracotta font-semibold">{formatPrice(dish.price_cents)}</span>
+              <div className="space-y-3">
+                {menuDishes.map((item) => {
+                  const dish = availableDishes.find(d => d.id === item.dish_id);
+                  if (!dish) return null;
+
+                  return (
+                    <div key={item.id} className="flex gap-4 p-4 border border-gray-100 rounded-lg hover:shadow-md transition-all group">
+                      {dish.image_path && (
+                        <img src={dish.image_path} alt={dish.name} className="w-20 h-20 rounded-lg object-cover" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-[#091d2e]">{dish.name}</h3>
+                        <p className="text-sm text-gray-600 line-clamp-1">{dish.description}</p>
+                        <div className="flex items-center gap-3 mt-2">
+                          <span className="text-sm font-bold text-[#E76F51]">{formatPrice(dish.price_cents)}</span>
+                          {dish.category && (
+                            <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                              {dish.category}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                       <button
-                        onClick={() => handleAddDish(dish.id)}
-                        className="bg-terracotta text-white px-4 py-2 rounded-lg text-sm hover:bg-terracotta/90"
+                        onClick={() => handleRemoveFromMenu(item.id)}
+                        className="opacity-0 group-hover:opacity-100 p-2 hover:bg-red-50 rounded-lg transition-all text-red-600"
+                        title="Retirer du menu"
                       >
-                        ✓ Ajouter
+                        <span className="material-symbols-outlined">close</span>
                       </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
-      )}
 
-      {/* Info */}
-      <div className="bg-cream rounded-lg p-4 text-sm text-gray-700">
-        <p className="font-semibold mb-2">💡 À savoir :</p>
-        <ul className="space-y-1 text-xs">
-          <li>• Le menu du jour s'affiche sur la page publique</li>
-          <li>• Les clients peuvent commander uniquement les plats du menu du jour</li>
-          <li>• Vous pouvez planifier le menu plusieurs jours à l'avance</li>
-        </ul>
+        {/* Right: Available Dishes */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-xl border border-gray-100 p-6 sticky top-6">
+            <h2 className="font-heading font-bold text-xl text-[#091d2e] mb-4">Plats Disponibles</h2>
+
+            {/* Search */}
+            <div className="mb-4">
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+                <input
+                  type="text"
+                  placeholder="Rechercher..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20 text-sm"
+                />
+              </div>
+            </div>
+
+            {/* Category Tabs */}
+            <div className="flex gap-2 mb-4 flex-wrap">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                    selectedCategory === cat
+                      ? 'bg-[#E76F51] text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Dishes List */}
+            <div className="space-y-2 max-h-[500px] overflow-y-auto">
+              {filteredAvailableDishes.length === 0 ? (
+                <p className="text-center text-gray-500 text-sm py-8">
+                  Aucun plat disponible
+                </p>
+              ) : (
+                filteredAvailableDishes.map(dish => (
+                  <div key={dish.id} className="flex gap-3 p-3 border border-gray-100 rounded-lg hover:shadow-md transition-all group">
+                    {dish.image_path && (
+                      <img src={dish.image_path} alt={dish.name} className="w-12 h-12 rounded-lg object-cover" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-sm text-[#091d2e] truncate">{dish.name}</h4>
+                      <p className="text-xs text-gray-600">{formatPrice(dish.price_cents)}</p>
+                      {dish.category && (
+                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full inline-block mt-1">
+                          {dish.category}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleAddToMenu(dish.id)}
+                      className="opacity-0 group-hover:opacity-100 p-1 hover:bg-green-50 rounded-lg transition-all text-green-600 self-center"
+                      title="Ajouter au menu"
+                    >
+                      <span className="material-symbols-outlined">add</span>
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

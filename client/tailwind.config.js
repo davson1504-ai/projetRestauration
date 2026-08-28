@@ -60,7 +60,8 @@ export default {
         spice: '#e76f51',
         cream: '#f3faff',
         olive: '#006a60',
-        navy: '#001f29',
+        navy: '#2C3E50', // Sidebar color from mockup
+        'sidebar-navy': '#2C3E50',
       },
       borderRadius: {
         "sm": "0.25rem",
@@ -83,16 +84,10 @@ export default {
         "margin-desktop": "80px",
       },
       fontFamily: {
-        "sans": ["Plus Jakarta Sans", "sans-serif"],
-        "display": ["Playfair Display", "serif"],
-        "display-lg": ["Playfair Display", "serif"],
-        "display-lg-mobile": ["Playfair Display", "serif"],
-        "headline-md": ["Playfair Display", "serif"],
-        "headline-sm": ["Playfair Display", "serif"],
-        "title-lg": ["Plus Jakarta Sans", "sans-serif"],
-        "body-lg": ["Plus Jakarta Sans", "sans-serif"],
-        "body-md": ["Plus Jakarta Sans", "sans-serif"],
-        "label-md": ["Plus Jakarta Sans", "sans-serif"],
+        "sans": ["Work Sans", "sans-serif"],
+        "display": ["Hanken Grotesk", "sans-serif"],
+        "heading": ["Hanken Grotesk", "sans-serif"],
+        "body": ["Work Sans", "sans-serif"],
       },
       fontSize: {
         "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],

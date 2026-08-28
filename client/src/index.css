@@ -56,11 +56,11 @@
   }
   
   .section-title {
-    @apply font-headline-sm md:font-headline-md text-headline-sm md:text-headline-md text-on-surface mb-2;
+    @apply font-heading text-2xl md:text-3xl text-on-surface mb-2;
   }
   
   .section-subtitle {
-    @apply font-body-lg text-body-lg text-on-surface-variant mb-8;
+    @apply font-body text-lg text-on-surface-variant mb-8;
   }
 }
 

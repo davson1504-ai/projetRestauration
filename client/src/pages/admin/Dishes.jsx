@@ -1,30 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { dishesAPI, adminDishesAPI } from '../../services/api';
+import { adminDishesAPI, dishesAPI } from '../../services/api';
 import { formatPrice } from '../../utils/format';
 
 const Dishes = () => {
   const [dishes, setDishes] = useState([]);
   const [filteredDishes, setFilteredDishes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
+  const [viewMode, setViewMode] = useState('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   
-  // Modal states
   const [showModal, setShowModal] = useState(false);
   const [editingDish, setEditingDish] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   
-  // Form data
   const [formData, setFormData] = useState({
     name: '',
     description: '',
     priceCents: '',
     category: '',
-    is_available: true,
+    isAvailable: true,
     image: null,
     options: [],
     sendNotification: false
@@ -79,7 +77,7 @@ const Dishes = () => {
         description: dish.description || '',
         priceCents: (dish.price_cents || 0).toString(),
         category: dish.category || '',
-        is_available: dish.is_available !== false,
+        isAvailable: dish.is_available !== false,
         image: null,
         options: dish.options || [],
         sendNotification: false
@@ -92,7 +90,7 @@ const Dishes = () => {
         description: '',
         priceCents: '',
         category: '',
-        is_available: true,
+        isAvailable: true,
         image: null,
         options: [],
         sendNotification: false
@@ -100,21 +98,12 @@ const Dishes = () => {
       setImagePreview(null);
     }
     setShowModal(true);
+    setErrorMessage('');
   };
 
   const handleCloseModal = () => {
     setShowModal(false);
     setEditingDish(null);
-    setFormData({
-      name: '',
-      description: '',
-      priceCents: '',
-      category: '',
-      is_available: true,
-      image: null,
-      options: [],
-      sendNotification: false
-    });
     setImagePreview(null);
     setErrorMessage('');
   };
@@ -163,7 +152,7 @@ const Dishes = () => {
       formDataToSend.append('description', formData.description);
       formDataToSend.append('priceCents', formData.priceCents);
       formDataToSend.append('category', formData.category);
-      formDataToSend.append('isAvailable', formData.is_available);
+      formDataToSend.append('isAvailable', formData.isAvailable);
       formDataToSend.append('sendNotification', formData.sendNotification);
 
       if (formData.image) {
@@ -179,9 +168,10 @@ const Dishes = () => {
       }
 
       setTimeout(() => {
+        setSuccessMessage('');
         handleCloseModal();
         fetchDishes();
-      }, 1000);
+      }, 1500);
     } catch (error) {
       console.error('Erreur:', error);
       setErrorMessage(error.response?.data?.error || 'Erreur lors de l\'enregistrement');
@@ -195,6 +185,7 @@ const Dishes = () => {
       try {
         await adminDishesAPI.deleteDish(dishId);
         setSuccessMessage('Plat supprimé avec succès');
+        setTimeout(() => setSuccessMessage(''), 2000);
         fetchDishes();
       } catch (error) {
         setErrorMessage('Erreur lors de la suppression');
@@ -204,26 +195,26 @@ const Dishes = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mb-4"></div>
-          <p className="text-on-surface-variant">Chargement des plats...</p>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-[#E76F51] border-t-transparent mb-4"></div>
+          <p className="text-gray-600">Chargement des plats...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display font-bold text-3xl text-on-surface">Gestion des Plats</h1>
-          <p className="text-on-surface-variant text-sm mt-1">{filteredDishes.length} plat(s) trouvé(s)</p>
+          <h1 className="font-heading font-bold text-3xl text-[#091d2e]">Gestion des Plats</h1>
+          <p className="text-gray-600 text-sm mt-1">{filteredDishes.length} plat(s) trouvé(s)</p>
         </div>
         <button
           onClick={() => handleOpenModal()}
-          className="bg-primary hover:opacity-90 text-on-primary font-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-lg transition-all"
+          className="bg-[#E76F51] hover:bg-[#D65D3F] text-white font-medium px-6 py-3 rounded-lg flex items-center gap-2 shadow-md transition-all"
         >
           <span className="material-symbols-outlined">add</span>
           Nouveau Plat
@@ -232,127 +223,112 @@ const Dishes = () => {
 
       {/* Messages */}
       {successMessage && (
-        <div className="bg-tertiary-container text-on-tertiary-container px-4 py-3 rounded-xl flex items-center gap-2">
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl flex items-center gap-2">
           <span className="material-symbols-outlined">check_circle</span>
           <span>{successMessage}</span>
         </div>
       )}
       {errorMessage && (
-        <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-center gap-2">
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-center gap-2">
           <span className="material-symbols-outlined">error</span>
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* Contrôles */}
+      {/* Controls */}
       <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-        {/* Recherche */}
-        <div className="flex-1 min-w-0">
-          <div className="relative">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
-            <input
-              type="text"
-              placeholder="Rechercher un plat..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-surface border border-outline-variant rounded-full focus:border-primary focus:outline-none"
-            />
-          </div>
+        {/* Search */}
+        <div className="flex-1 min-w-0 relative">
+          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+          <input
+            type="text"
+            placeholder="Rechercher un plat..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
+          />
         </div>
 
-        {/* Filtre Catégorie */}
+        {/* Category Filter */}
         <select
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="px-4 py-3 bg-surface border border-outline-variant rounded-full focus:border-primary focus:outline-none"
+          className="px-4 py-3 bg-white border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
         >
           {categories.map(cat => (
             <option key={cat} value={cat}>{cat}</option>
           ))}
         </select>
 
-        {/* Toggle Vue */}
-        <div className="flex gap-2 bg-surface-container rounded-full p-1">
+        {/* View Toggle */}
+        <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
           <button
             onClick={() => setViewMode('grid')}
-            className={`p-2 rounded-full transition-colors ${viewMode === 'grid' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'}`}
+            className={`p-2 rounded-md transition-colors ${viewMode === 'grid' ? 'bg-white text-[#E76F51] shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
           >
-            <span className="material-symbols-outlined">grid_3x3</span>
+            <span className="material-symbols-outlined">grid_view</span>
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`p-2 rounded-full transition-colors ${viewMode === 'list' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'}`}
+            className={`p-2 rounded-md transition-colors ${viewMode === 'list' ? 'bg-white text-[#E76F51] shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
           >
-            <span className="material-symbols-outlined">list</span>
+            <span className="material-symbols-outlined">view_list</span>
           </button>
         </div>
       </div>
 
-      {/* Affichage des plats */}
+      {/* Dishes Display */}
       {filteredDishes.length === 0 ? (
-        <div className="text-center py-16 bg-surface-container-lowest rounded-2xl">
-          <span className="material-symbols-outlined text-4xl text-outline mb-4">restaurant_menu</span>
-          <p className="text-on-surface font-semibold text-lg">Aucun plat trouvé</p>
-          <p className="text-on-surface-variant text-sm">Créez votre premier plat pour commencer</p>
+        <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
+          <span className="material-symbols-outlined text-5xl text-gray-300 mb-4">restaurant_menu</span>
+          <p className="text-gray-900 font-semibold text-lg">Aucun plat trouvé</p>
+          <p className="text-gray-500 text-sm mt-1">Créez votre premier plat pour commencer</p>
         </div>
       ) : viewMode === 'grid' ? (
-        // Vue Grille
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredDishes.map(dish => (
-            <div key={dish.id} className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 overflow-hidden hover:shadow-md transition-shadow">
-              {/* Image */}
-              <div className="aspect-video bg-surface-container overflow-hidden">
+            <div key={dish.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all group">
+              <div className="aspect-video bg-gray-100 overflow-hidden relative">
                 {dish.image_path ? (
-                  <img src={dish.image_path} alt={dish.name} className="w-full h-full object-cover" />
+                  <img src={dish.image_path} alt={dish.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="material-symbols-outlined text-3xl text-outline">image_not_supported</span>
+                    <span className="material-symbols-outlined text-4xl text-gray-300">image_not_supported</span>
+                  </div>
+                )}
+                {!dish.is_available && (
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                    <span className="bg-white text-gray-900 px-3 py-1 rounded-full text-sm font-medium">Indisponible</span>
                   </div>
                 )}
               </div>
 
-              {/* Contenu */}
               <div className="p-4 space-y-3">
                 <div>
-                  <h3 className="font-semibold text-on-surface">{dish.name}</h3>
-                  <p className="text-sm text-on-surface-variant line-clamp-2">{dish.description}</p>
+                  <h3 className="font-semibold text-lg text-[#091d2e]">{dish.name}</h3>
+                  <p className="text-sm text-gray-600 line-clamp-2">{dish.description}</p>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-primary">{formatPrice(dish.price_cents)}</span>
+                  <span className="text-xl font-bold text-[#E76F51]">{formatPrice(dish.price_cents)}</span>
                   {dish.category && (
-                    <span className="bg-primary-container text-on-primary-container text-xs px-2 py-1 rounded-full">
+                    <span className="bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full font-medium">
                       {dish.category}
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={dish.is_available}
-                      readOnly
-                      className="w-4 h-4"
-                    />
-                    <span className="text-sm text-on-surface-variant">
-                      {dish.is_available ? 'Disponible' : 'Indisponible'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-2 pt-2 border-t border-gray-100">
                   <button
                     onClick={() => handleOpenModal(dish)}
-                    className="flex-1 bg-surface-container hover:bg-surface-container-highest text-primary py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
+                    className="flex-1 bg-gray-50 hover:bg-gray-100 text-[#E76F51] py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
                   >
                     <span className="material-symbols-outlined text-sm">edit</span>
                     Modifier
                   </button>
                   <button
                     onClick={() => handleDeleteDish(dish.id)}
-                    className="flex-1 bg-error-container hover:bg-error/10 text-error py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
+                    className="flex-1 bg-red-50 hover:bg-red-100 text-red-600 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-1"
                   >
                     <span className="material-symbols-outlined text-sm">delete</span>
                     Supprimer
@@ -363,39 +339,38 @@ const Dishes = () => {
           ))}
         </div>
       ) : (
-        // Vue Liste
-        <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/20 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-surface-container-lowest border-b border-outline-variant/20">
+            <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Plat</th>
-                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Prix</th>
-                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Catégorie</th>
-                <th className="text-left py-4 px-6 font-semibold text-on-surface-variant text-sm">Statut</th>
-                <th className="text-center py-4 px-6 font-semibold text-on-surface-variant text-sm">Actions</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-600 text-xs uppercase">Plat</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-600 text-xs uppercase">Prix</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-600 text-xs uppercase">Catégorie</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-600 text-xs uppercase">Statut</th>
+                <th className="text-center py-4 px-6 font-semibold text-gray-600 text-xs uppercase">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredDishes.map(dish => (
-                <tr key={dish.id} className="border-b border-outline-variant/10 hover:bg-surface-container-lowest transition-colors">
+                <tr key={dish.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                   <td className="py-4 px-6">
                     <div className="flex gap-3 items-center">
                       {dish.image_path && (
-                        <img src={dish.image_path} alt={dish.name} className="w-10 h-10 rounded-lg object-cover" />
+                        <img src={dish.image_path} alt={dish.name} className="w-12 h-12 rounded-lg object-cover" />
                       )}
                       <div>
-                        <p className="font-semibold text-on-surface">{dish.name}</p>
-                        <p className="text-xs text-on-surface-variant line-clamp-1">{dish.description}</p>
+                        <p className="font-semibold text-[#091d2e]">{dish.name}</p>
+                        <p className="text-xs text-gray-500 line-clamp-1">{dish.description}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-4 px-6 font-semibold text-on-surface">{formatPrice(dish.price_cents)}</td>
-                  <td className="py-4 px-6 text-on-surface-variant">{dish.category || '-'}</td>
+                  <td className="py-4 px-6 font-semibold text-[#091d2e]">{formatPrice(dish.price_cents)}</td>
+                  <td className="py-4 px-6 text-gray-600">{dish.category || '-'}</td>
                   <td className="py-4 px-6">
-                    <span className={`text-xs px-2 py-1 rounded-full font-semibold ${
+                    <span className={`text-xs px-3 py-1 rounded-full font-semibold ${
                       dish.is_available
-                        ? 'bg-tertiary-container text-on-tertiary-container'
-                        : 'bg-surface-container text-on-surface-variant'
+                        ? 'bg-green-50 text-green-700'
+                        : 'bg-gray-100 text-gray-600'
                     }`}>
                       {dish.is_available ? 'Disponible' : 'Indisponible'}
                     </span>
@@ -404,13 +379,13 @@ const Dishes = () => {
                     <div className="flex gap-2 justify-center">
                       <button
                         onClick={() => handleOpenModal(dish)}
-                        className="p-2 hover:bg-surface-container rounded-lg transition-colors text-primary"
+                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-[#E76F51]"
                       >
                         <span className="material-symbols-outlined">edit</span>
                       </button>
                       <button
                         onClick={() => handleDeleteDish(dish.id)}
-                        className="p-2 hover:bg-error-container rounded-lg transition-colors text-error"
+                        className="p-2 hover:bg-red-50 rounded-lg transition-colors text-red-600"
                       >
                         <span className="material-symbols-outlined">delete</span>
                       </button>
@@ -423,7 +398,7 @@ const Dishes = () => {
         </div>
       )}
 
-      {/* Modal Créer/Modifier */}
+      {/* Modal */}
       {showModal && (
         <DishModal
           dish={editingDish}
@@ -445,7 +420,7 @@ const Dishes = () => {
   );
 };
 
-// Composant Modal séparé
+// Modal Component
 const DishModal = ({
   dish,
   formData,
@@ -463,55 +438,55 @@ const DishModal = ({
 }) => {
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-outline-variant/20 sticky top-0 bg-white">
-          <h2 className="font-display font-bold text-2xl text-on-surface">
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
+          <h2 className="font-heading font-bold text-2xl text-[#091d2e]">
             {dish ? 'Modifier le Plat' : 'Ajouter un Nouveau Plat'}
           </h2>
           <button
             onClick={handleCloseModal}
-            className="p-1 hover:bg-surface-container rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <span className="material-symbols-outlined">close</span>
           </button>
         </div>
 
-        {/* Contenu */}
+        {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {error && (
-            <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-center gap-2">
               <span className="material-symbols-outlined">error</span>
               <span>{error}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Colonne Gauche - Image */}
+            {/* Left: Image */}
             <div className="space-y-4">
-              <label className="block font-semibold text-on-surface">Photo du Plat</label>
-              <div className="border-2 border-dashed border-outline-variant rounded-2xl p-8 text-center relative">
+              <label className="block font-semibold text-[#091d2e]">Photo du Plat</label>
+              <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center relative hover:border-[#E76F51] transition-colors cursor-pointer">
                 {imagePreview ? (
                   <div className="space-y-2">
-                    <img src={imagePreview} alt="preview" className="w-full h-40 object-cover rounded-lg" />
+                    <img src={imagePreview} alt="preview" className="w-full h-48 object-cover rounded-lg" />
                     <button
                       type="button"
                       onClick={() => {
                         setFormData({ ...formData, image: null });
                         setImagePreview(null);
                       }}
-                      className="text-error text-sm font-medium hover:underline"
+                      className="text-red-600 text-sm font-medium hover:underline"
                     >
                       Supprimer
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <span className="material-symbols-outlined text-4xl text-outline block">cloud_upload</span>
-                    <p className="text-sm text-on-surface-variant">
+                    <span className="material-symbols-outlined text-5xl text-gray-300 block">cloud_upload</span>
+                    <p className="text-sm text-gray-600">
                       Glissez-déposez une image ici ou
                     </p>
-                    <label className="text-primary text-sm font-medium cursor-pointer hover:underline">
+                    <label className="text-[#E76F51] text-sm font-medium cursor-pointer hover:underline">
                       parcourez
                       <input
                         type="file"
@@ -520,57 +495,57 @@ const DishModal = ({
                         className="hidden"
                       />
                     </label>
-                    <p className="text-xs text-on-surface-variant">JPG, PNG (Max 5MB)</p>
+                    <p className="text-xs text-gray-500">JPG, PNG (Max 5MB)</p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Colonne Droite - Infos */}
+            {/* Right: Info */}
             <div className="space-y-4">
               <div>
-                <label className="block font-semibold text-on-surface text-sm mb-2">Nom du Plat *</label>
+                <label className="block font-semibold text-[#091d2e] text-sm mb-2">Nom du Plat *</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Ex: Couscous Royal"
                   required
-                  className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-on-surface text-sm mb-2">Description</label>
+                <label className="block font-semibold text-[#091d2e] text-sm mb-2">Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Décrivez les ingrédients et la préparation..."
                   rows={3}
-                  className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none resize-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20 resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-on-surface text-sm mb-2">Prix (DH) *</label>
+                  <label className="block font-semibold text-[#091d2e] text-sm mb-2">Prix (DH) *</label>
                   <input
                     type="number"
                     value={formData.priceCents}
                     onChange={(e) => setFormData({ ...formData, priceCents: e.target.value })}
-                    placeholder="Ex: 120"
+                    placeholder="120"
                     required
-                    className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-on-surface text-sm mb-2">Catégorie *</label>
+                  <label className="block font-semibold text-[#091d2e] text-sm mb-2">Catégorie *</label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     required
-                    className="w-full px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
                   >
                     <option value="">Sélectionner...</option>
                     {categories.filter(c => c !== 'Tous').map(cat => (
@@ -580,26 +555,29 @@ const DishModal = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <label className="font-semibold text-on-surface">Status: Disponible</label>
-                <input
-                  type="checkbox"
-                  checked={formData.is_available}
-                  onChange={(e) => setFormData({ ...formData, is_available: e.target.checked })}
-                  className="w-6 h-6 accent-tertiary"
-                />
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <label className="font-semibold text-[#091d2e]">Statut: Disponible</label>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isAvailable}
+                    onChange={(e) => setFormData({ ...formData, isAvailable: e.target.checked })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#E76F51]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#3DA477]"></div>
+                </label>
               </div>
             </div>
           </div>
 
           {/* Options */}
-          <div className="border-t border-outline-variant/20 pt-6 space-y-4">
+          <div className="border-t border-gray-200 pt-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-on-surface">Options Supplémentaires</h3>
+              <h3 className="font-semibold text-[#091d2e]">Options Supplémentaires</h3>
               <button
                 type="button"
                 onClick={handleAddOption}
-                className="text-primary text-sm font-medium flex items-center gap-1 hover:underline"
+                className="text-[#E76F51] text-sm font-medium flex items-center gap-1 hover:underline"
               >
                 <span className="material-symbols-outlined text-lg">add</span>
                 Ajouter
@@ -613,20 +591,20 @@ const DishModal = ({
                     type="text"
                     value={option.name}
                     onChange={(e) => handleOptionChange(option.id, 'name', e.target.value)}
-                    placeholder="Ex: Légumes supp."
-                    className="flex-1 px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                    placeholder="Nom (ex: Légumes supp.)"
+                    className="flex-1 px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
                   />
                   <input
                     type="number"
                     value={option.price_cents}
                     onChange={(e) => handleOptionChange(option.id, 'price_cents', parseInt(e.target.value) || 0)}
                     placeholder="Prix (DH)"
-                    className="w-24 px-4 py-3 border border-outline-variant rounded-xl focus:border-primary focus:outline-none"
+                    className="w-28 px-4 py-3 border border-gray-200 rounded-lg focus:border-[#E76F51] focus:outline-none focus:ring-2 focus:ring-[#E76F51]/20"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveOption(option.id)}
-                    className="p-3 hover:bg-error-container rounded-lg transition-colors text-error"
+                    className="p-3 hover:bg-red-50 rounded-lg transition-colors text-red-600"
                   >
                     <span className="material-symbols-outlined">delete</span>
                   </button>
@@ -635,35 +613,19 @@ const DishModal = ({
             </div>
           </div>
 
-          {/* Notification */}
-          {!dish && (
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="notify"
-                checked={formData.sendNotification}
-                onChange={(e) => setFormData({ ...formData, sendNotification: e.target.checked })}
-                className="w-4 h-4"
-              />
-              <label htmlFor="notify" className="text-sm text-on-surface">
-                Envoyer une notification aux clients (Email + WhatsApp)
-              </label>
-            </div>
-          )}
-
-          {/* Boutons */}
-          <div className="flex gap-3 pt-6 border-t border-outline-variant/20">
+          {/* Buttons */}
+          <div className="flex gap-3 pt-6 border-t border-gray-200">
             <button
               type="button"
               onClick={handleCloseModal}
-              className="flex-1 px-6 py-3 border border-outline-variant rounded-full hover:bg-surface-container transition-colors font-medium"
+              className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-6 py-3 bg-primary hover:opacity-90 text-on-primary rounded-full font-medium disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+              className="flex-1 px-6 py-3 bg-[#E76F51] hover:bg-[#D65D3F] text-white rounded-lg font-medium disabled:opacity-50 transition-all flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
