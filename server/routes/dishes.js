@@ -5,6 +5,7 @@
 
 import express from 'express';
 import prisma from '../database/prisma.js';
+import { serializeDish } from '../utils/serializers.js';
 
 const router = express.Router();
 
@@ -32,20 +33,7 @@ router.get('/', async (req, res) => {
     });
 
     // Formater la réponse
-    const formattedDishes = dishes.map(dish => ({
-      id: dish.id,
-      name: dish.name,
-      description: dish.description,
-      priceCents: dish.priceCents,
-      imagePath: dish.imagePath,
-      category: dish.category,
-      isAvailable: dish.isAvailable,
-      options: dish.options.map(opt => ({
-        id: opt.id,
-        name: opt.name,
-        priceCents: opt.priceCents
-      }))
-    }));
+    const formattedDishes = dishes.map(serializeDish);
 
     res.json(formattedDishes);
   } catch (error) {
@@ -80,20 +68,7 @@ router.get('/:id', async (req, res) => {
     }
 
     // Formater la réponse
-    const formattedDish = {
-      id: dish.id,
-      name: dish.name,
-      description: dish.description,
-      priceCents: dish.priceCents,
-      imagePath: dish.imagePath,
-      category: dish.category,
-      isAvailable: dish.isAvailable,
-      options: dish.options.map(opt => ({
-        id: opt.id,
-        name: opt.name,
-        priceCents: opt.priceCents
-      }))
-    };
+    const formattedDish = serializeDish(dish);
 
     res.json(formattedDish);
   } catch (error) {

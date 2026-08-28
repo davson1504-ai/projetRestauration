@@ -53,11 +53,11 @@ function getTransporter() {
 function generateDishEmailTemplate(dish, settings = {}) {
   const shopName = settings.shop_name || 'Darna Délices';
   const currency = settings.currency || 'DH';
-  const price = (dish.price_cents / 100).toFixed(2);
+  const price = (dish.priceCents / 100).toFixed(2);
   
   // URL complète de l'image (à adapter selon votre config)
-  const imageUrl = dish.image_path 
-    ? `${process.env.BASE_URL || 'http://localhost:3000'}${dish.image_path}`
+  const imageUrl = dish.imagePath
+    ? `${process.env.BASE_URL || 'http://localhost:3000'}${dish.imagePath}`
     : `${process.env.BASE_URL || 'http://localhost:3000'}/uploads/placeholder.jpg`;
 
   const menuUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/menu-du-jour`;
@@ -191,7 +191,7 @@ export async function sendNewDishEmail(to, dish, settings = {}) {
       subject: `🍽️ Nouveau plat : ${dish.name} - ${shopName}`,
       html: html,
       // Version texte alternative
-      text: `Nouveau plat chez ${shopName} !\n\n${dish.name}\n${dish.description || ''}\nPrix : ${(dish.price_cents / 100).toFixed(2)} ${settings.currency || 'DH'}\n\nCommandez maintenant !`
+      text: `Nouveau plat chez ${shopName} !\n\n${dish.name}\n${dish.description || ''}\nPrix : ${(dish.priceCents / 100).toFixed(2)} ${settings.currency || 'DH'}\n\nCommandez maintenant !`
     });
 
     return {

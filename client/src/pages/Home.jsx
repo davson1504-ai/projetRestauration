@@ -41,7 +41,7 @@ const CATEGORIES = ['Plats Chauds', 'Snacks', 'Protéines', 'Boissons'];
 const Home = () => {
   const { addToCart } = useCart();
   const [selectedCategory, setSelectedCategory] = useState('Plats Chauds');
-  const [dishes, setDishes] = useState(DEFAULT_FEATURED_DISHES);
+  const [dishes, setDishes] = useState([]);
   const [settings, setSettings] = useState({});
   const [promoAdded, setPromoAdded] = useState(false);
 
@@ -49,13 +49,12 @@ const Home = () => {
     const fetchData = async () => {
       try {
         const [dishesRes, settingsRes] = await Promise.allSettled([
-          menuAPI.getAll(),
+          menuAPI.getToday(),
           settingsAPI.getAll()
         ]);
         
-        if (dishesRes.status === 'fulfilled' && dishesRes.value.data && dishesRes.value.data.length > 0) {
-          // Merge API dishes with default featured ones
-          setDishes(dishesRes.value.data);
+        if (dishesRes.status === 'fulfilled') {
+          setDishes(dishesRes.value.data?.dishes || []);
         }
         
         if (settingsRes.status === 'fulfilled' && settingsRes.value.data) {
@@ -90,7 +89,7 @@ const Home = () => {
   const filteredDishes = dishes.filter(
     (d) => !selectedCategory || d.category === selectedCategory || selectedCategory === 'Plats Chauds'
   );
-  const displayDishes = (filteredDishes.length > 0 ? filteredDishes : DEFAULT_FEATURED_DISHES).slice(0, 3);
+  const displayDishes = filteredDishes.slice(0, 3);
 
   return (
     <div className="w-full">
@@ -304,4 +303,3 @@ const Home = () => {
 };
 
 export default Home;
-

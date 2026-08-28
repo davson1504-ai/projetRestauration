@@ -41,6 +41,7 @@ api.interceptors.response.use(
 export const authAPI = {
   register: (userData) => api.post('/auth/register', userData),
   login: (credentials) => api.post('/auth/login', credentials),
+  me: () => api.get('/auth/me'),
 };
 
 // ========== PLATS ==========
@@ -99,6 +100,7 @@ export const adminOrdersAPI = {
 
 // ========== ADMIN - PARAMÈTRES ==========
 export const adminSettingsAPI = {
+  get: () => api.get('/admin/settings'),
   update: (settings) => api.patch('/admin/settings', settings),
 };
 

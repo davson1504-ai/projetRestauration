@@ -94,10 +94,11 @@ const Menu = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'Tous';
 
-  const [dishes, setDishes] = useState(DEFAULT_DISHES);
+  const [dishes, setDishes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
+  const [error, setError] = useState('');
 
   // Options Modal State
   const [customizingDish, setCustomizingDish] = useState(null);
@@ -117,12 +118,10 @@ const Menu = () => {
     const fetchDishes = async () => {
       try {
         const response = await dishesAPI.getAll();
-        if (response.data && response.data.length > 0) {
-          // Merge API data
-          setDishes(response.data);
-        }
+        setDishes(response.data || []);
       } catch (error) {
         console.error('Erreur lors du chargement des plats:', error);
+        setError('Impossible de charger la carte. Veuillez réessayer.');
       } finally {
         setLoading(false);
       }
@@ -417,4 +416,3 @@ const Menu = () => {
 };
 
 export default Menu;
-

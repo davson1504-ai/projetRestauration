@@ -18,19 +18,21 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // Charger l'utilisateur depuis le localStorage
     const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    
-    if (token && savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (error) {
-        console.error('Erreur lors du chargement de l\'utilisateur:', error);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-      }
+    if (token) {
+      authAPI.me()
+        .then((response) => {
+          localStorage.setItem('user', JSON.stringify(response.data));
+          setUser(response.data);
+        })
+        .catch(() => {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          setUser(null);
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
     }
-    
-    setLoading(false);
   }, []);
 
   const register = async (userData) => {

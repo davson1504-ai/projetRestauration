@@ -4,11 +4,17 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 const OrderConfirmation = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { orderId, totalAmount, whatsappLink } = location.state || {
-    orderId: 'CS-2024-0512',
-    totalAmount: '210 DH',
-    whatsappLink: 'https://wa.me/212600000001'
-  };
+  const { orderId, totalAmount, whatsappLink } = location.state || {};
+
+  if (!orderId || !totalAmount) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-on-surface mb-3">Aucune commande à confirmer</h1>
+        <p className="text-on-surface-variant mb-6">Passez une commande depuis votre panier ou consultez votre historique.</p>
+        <Link to="/menu" className="btn-primary">Voir la carte</Link>
+      </div>
+    );
+  }
 
   const handleOpenWhatsapp = () => {
     if (whatsappLink) {
@@ -42,7 +48,7 @@ const OrderConfirmation = () => {
         </h1>
         <p className="font-body-md text-sm md:text-base text-on-surface-variant max-w-md mb-8 leading-relaxed">
           Merci de votre confiance. Votre commande{' '}
-          <span className="font-bold text-primary">{orderId}</span> a été transmise à notre équipe via WhatsApp.
+          <span className="font-bold text-primary">{orderId}</span> a été enregistrée par notre équipe.
         </p>
 
         {/* Total Amount Box */}
@@ -51,7 +57,7 @@ const OrderConfirmation = () => {
             Montant Total
           </span>
           <span className="font-display text-xl md:text-2xl text-primary font-bold">
-            {totalAmount || '210 DH'}
+            {totalAmount}
           </span>
         </div>
 
@@ -131,4 +137,3 @@ const OrderConfirmation = () => {
 };
 
 export default OrderConfirmation;
-

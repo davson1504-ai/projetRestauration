@@ -22,16 +22,16 @@ async function getClientsToNotify() {
     // Récupérer tous les clients (non admin) avec email ou téléphone
     const clients = await prisma.user.findMany({
       where: {
-        role: 'client',
+        role: 'CLIENT',
         phone: { not: null }
       },
       select: {
         id: true,
-        first_name: true,
-        last_name: true,
+        firstName: true,
+        lastName: true,
         phone: true
       },
-      orderBy: { created_at: 'desc' }
+      orderBy: { createdAt: 'desc' }
     });
 
     return clients;
@@ -95,11 +95,11 @@ async function sendEmailBatch(clientsBatch, dish, settings) {
       
       if (result.success) {
         results.success++;
-        console.log(`  ✅ Email envoyé à ${client.first_name} ${client.last_name} (${email})`);
+        console.log(`  ✅ Email envoyé à ${client.firstName} ${client.lastName} (${email})`);
       } else {
         results.failed++;
         results.errors.push({
-          client: `${client.first_name} ${client.last_name}`,
+          client: `${client.firstName} ${client.lastName}`,
           email: email,
           error: result.error
         });
@@ -110,7 +110,7 @@ async function sendEmailBatch(clientsBatch, dish, settings) {
     } catch (error) {
       results.failed++;
       results.errors.push({
-        client: `${client.first_name} ${client.last_name}`,
+        client: `${client.firstName} ${client.lastName}`,
         email: email,
         error: error.message
       });
@@ -148,11 +148,11 @@ async function sendWhatsAppBatch(clientsBatch, dish, settings) {
       
       if (result.success) {
         results.success++;
-        console.log(`  ✅ WhatsApp envoyé à ${client.first_name} ${client.last_name} (${client.phone})`);
+        console.log(`  ✅ WhatsApp envoyé à ${client.firstName} ${client.lastName} (${client.phone})`);
       } else {
         results.failed++;
         results.errors.push({
-          client: `${client.first_name} ${client.last_name}`,
+          client: `${client.firstName} ${client.lastName}`,
           phone: client.phone,
           error: result.error
         });
@@ -163,7 +163,7 @@ async function sendWhatsAppBatch(clientsBatch, dish, settings) {
     } catch (error) {
       results.failed++;
       results.errors.push({
-        client: `${client.first_name} ${client.last_name}`,
+        client: `${client.firstName} ${client.lastName}`,
         phone: client.phone,
         error: error.message
       });

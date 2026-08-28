@@ -52,7 +52,9 @@ function App() {
             <Route path="/menu-du-jour" element={<Layout><MenuOfTheDay /></Layout>} />
             <Route path="/commander" element={<Layout><Checkout /></Layout>} />
             <Route path="/commande-confirmee" element={<Layout><OrderConfirmation /></Layout>} />
-            <Route path="/mes-commandes" element={<Layout><MyOrders /></Layout>} />
+            <Route path="/mes-commandes" element={
+              <ProtectedRoute><Layout><MyOrders /></Layout></ProtectedRoute>
+            } />
 
             {/* Routes admin avec AdminLayout */}
             <Route path="/admin/*" element={

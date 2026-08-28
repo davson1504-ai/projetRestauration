@@ -47,8 +47,9 @@ const DEFAULT_TODAY_DISHES = [
 ];
 
 const MenuOfTheDay = () => {
-  const [menu, setMenu] = useState({ date: new Date().toISOString(), dishes: DEFAULT_TODAY_DISHES });
+  const [menu, setMenu] = useState({ date: new Date().toISOString(), dishes: [] });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   // Customizer Modal state
   const [customizingDish, setCustomizingDish] = useState(null);
@@ -62,11 +63,10 @@ const MenuOfTheDay = () => {
     const fetchMenu = async () => {
       try {
         const response = await menuAPI.getToday();
-        if (response.data && response.data.dishes && response.data.dishes.length > 0) {
-          setMenu(response.data);
-        }
+        setMenu(response.data || { date: new Date().toISOString(), dishes: [] });
       } catch (error) {
         console.error('Erreur lors du chargement du menu du jour:', error);
+        setError('Impossible de charger le menu du jour.');
       } finally {
         setLoading(false);
       }
@@ -109,7 +109,7 @@ const MenuOfTheDay = () => {
     day: 'numeric'
   });
 
-  const dishesToDisplay = menu.dishes && menu.dishes.length > 0 ? menu.dishes : DEFAULT_TODAY_DISHES;
+  const dishesToDisplay = menu.dishes || [];
 
   return (
     <div className="w-full py-10 md:py-16">
@@ -274,4 +274,3 @@ const MenuOfTheDay = () => {
 };
 
 export default MenuOfTheDay;
-

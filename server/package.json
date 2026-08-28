@@ -9,7 +9,9 @@
     "start": "node server.js",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "init-db": "node init-db-prisma.js"
+    "init-db": "node init-db-prisma.js",
+    "lint": "eslint .",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +30,9 @@
     "twilio": "^4.19.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.9.1",
+    "globals": "^17.11.0",
     "prisma": "^5.7.1"
   }
 }

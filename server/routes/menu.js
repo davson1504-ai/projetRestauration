@@ -5,6 +5,7 @@
 
 import express from 'express';
 import prisma from '../database/prisma.js';
+import { serializeDish } from '../utils/serializers.js';
 
 const router = express.Router();
 
@@ -23,19 +24,19 @@ router.get('/', async (req, res) => {
       },
       select: {
         dish: {
-          where: { is_available: true },
+          where: { isAvailable: true },
           select: {
             id: true,
             name: true,
             description: true,
-            price_cents: true,
-            image_path: true,
+            priceCents: true,
+            imagePath: true,
             category: true,
             options: {
               select: {
                 id: true,
                 name: true,
-                price_cents: true
+                priceCents: true
               }
             }
           }
@@ -57,7 +58,8 @@ router.get('/', async (req, res) => {
           return a.category.localeCompare(b.category);
         }
         return a.name.localeCompare(b.name);
-      });
+      })
+      .map(serializeDish);
     
     res.json({
       date: today,
@@ -89,19 +91,19 @@ router.get('/:date', async (req, res) => {
       },
       select: {
         dish: {
-          where: { is_available: true },
+          where: { isAvailable: true },
           select: {
             id: true,
             name: true,
             description: true,
-            price_cents: true,
-            image_path: true,
+            priceCents: true,
+            imagePath: true,
             category: true,
             options: {
               select: {
                 id: true,
                 name: true,
-                price_cents: true
+                priceCents: true
               }
             }
           }
@@ -123,7 +125,8 @@ router.get('/:date', async (req, res) => {
           return a.category.localeCompare(b.category);
         }
         return a.name.localeCompare(b.name);
-      });
+      })
+      .map(serializeDish);
     
     res.json({
       date,

@@ -11,6 +11,7 @@ import { upload } from '../middleware/upload.js';
 import { isValidDate } from '../utils/validation.js';
 import { generateWhatsAppClientLink } from '../utils/whatsapp.js';
 import { notifyClientsAsync, notifyClientsNewDish } from '../services/notificationService.js';
+import { serializeDish } from '../utils/serializers.js';
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ router.use(authenticateAdmin);
  */
 router.post('/dishes', upload.single('image'), async (req, res) => {
   try {
-    const { name, description, priceCents, category, sendNotification } = req.body;
+    const { name, description, priceCents, category, sendNotification, options } = req.body;
     
     // Validation
     if (!name || !priceCents) {
@@ -40,15 +41,27 @@ router.post('/dishes', upload.single('image'), async (req, res) => {
     
     const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
     
+    let parsedOptions = [];
+    try {
+      parsedOptions = options ? JSON.parse(options) : [];
+    } catch {
+      return res.status(400).json({ error: 'Les options du plat sont invalides' });
+    }
     const dish = await prisma.dish.create({
       data: {
         name: name.trim(),
         description: description ? description.trim() : null,
-        price_cents: price,
+        priceCents: price,
         category: category ? category.trim() : null,
-        image_path: imagePath,
-        is_available: true
-      }
+        imagePath,
+        isAvailable: true,
+        options: {
+          create: parsedOptions
+            .filter((option) => option.name?.trim())
+            .map((option) => ({ name: option.name.trim(), priceCents: Number(option.priceCents) || 0 }))
+        }
+      },
+      include: { options: true }
     });
     
     // Envoyer les notifications si demandé (traitement asynchrone)
@@ -59,7 +72,7 @@ router.post('/dishes', upload.single('image'), async (req, res) => {
     
     res.status(201).json({
       message: 'Plat créé avec succès',
-      dish,
+      dish: serializeDish(dish),
       notificationSent: sendNotification === 'true' || sendNotification === true
     });
   } catch (error) {
@@ -74,8 +87,8 @@ router.post('/dishes', upload.single('image'), async (req, res) => {
  */
 router.patch('/dishes/:id', upload.single('image'), async (req, res) => {
   try {
-    const { id } = req.params;
-    const { name, description, priceCents, category, isAvailable } = req.body;
+    const id = Number(req.params.id);
+    const { name, description, priceCents, category, isAvailable, options } = req.body;
     
     // Vérifier que le plat existe
     const dish = await prisma.dish.findUnique({ where: { id } });
@@ -98,7 +111,7 @@ router.patch('/dishes/:id', upload.single('image'), async (req, res) => {
       if (isNaN(price) || price < 0) {
         return res.status(400).json({ error: 'Prix invalide' });
       }
-      updateData.price_cents = price;
+      updateData.priceCents = price;
     }
     
     if (category !== undefined) {
@@ -113,25 +126,43 @@ router.patch('/dishes/:id', upload.single('image'), async (req, res) => {
         isAvailable === true || 
         isAvailable === 'true'
       );
-      updateData.is_available = availableVal;
+      updateData.isAvailable = availableVal;
     }
     
     if (req.file) {
-      updateData.image_path = `/uploads/${req.file.filename}`;
+      updateData.imagePath = `/uploads/${req.file.filename}`;
     }
     
-    if (Object.keys(updateData).length === 0) {
+    if (Object.keys(updateData).length === 0 && options === undefined) {
       return res.status(400).json({ error: 'Aucune modification fournie' });
     }
     
-    const updatedDish = await prisma.dish.update({
-      where: { id },
-      data: updateData
+    const updatedDish = await prisma.$transaction(async (tx) => {
+      if (options !== undefined) {
+        let parsedOptions;
+        try {
+          parsedOptions = JSON.parse(options);
+        } catch {
+          return res.status(400).json({ error: 'Les options du plat sont invalides' });
+        }
+        await tx.dishOption.deleteMany({ where: { dishId: id } });
+        const validOptions = parsedOptions.filter((option) => option.name?.trim());
+        if (validOptions.length) {
+          await tx.dishOption.createMany({
+            data: validOptions.map((option) => ({
+              dishId: id,
+              name: option.name.trim(),
+              priceCents: Number(option.priceCents) || 0
+            }))
+          });
+        }
+      }
+      return tx.dish.update({ where: { id }, data: updateData, include: { options: true } });
     });
     
     res.json({
       message: 'Plat modifié avec succès',
-      dish: updatedDish
+      dish: serializeDish(updatedDish)
     });
   } catch (error) {
     console.error('Erreur lors de la modification du plat:', error);
@@ -145,7 +176,7 @@ router.patch('/dishes/:id', upload.single('image'), async (req, res) => {
  */
 router.delete('/dishes/:id', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     
     const dish = await prisma.dish.findUnique({ where: { id } });
     if (!dish) {
@@ -168,7 +199,7 @@ router.delete('/dishes/:id', async (req, res) => {
  */
 router.post('/dishes/:id/notify', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     
     // Récupérer le plat
     const dish = await prisma.dish.findUnique({ where: { id } });
@@ -208,7 +239,7 @@ router.post('/dishes/:id/notify', async (req, res) => {
  */
 router.post('/dishes/:id/options', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     const { name, priceCents } = req.body;
     
     if (!name) {
@@ -227,9 +258,9 @@ router.post('/dishes/:id/options', async (req, res) => {
     
     const option = await prisma.dishOption.create({
       data: {
-        dish_id: id,
+        dishId: id,
         name: name.trim(),
-        price_cents: price
+        priceCents: price
       }
     });
     
@@ -249,7 +280,7 @@ router.post('/dishes/:id/options', async (req, res) => {
  */
 router.delete('/dish-options/:id', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     
     await prisma.dishOption.delete({ where: { id } });
     
@@ -288,8 +319,8 @@ router.get('/menu-planning', async (req, res) => {
           select: {
             id: true,
             name: true,
-            price_cents: true,
-            image_path: true
+            priceCents: true,
+            imagePath: true
           }
         }
       },
@@ -302,8 +333,8 @@ router.get('/menu-planning', async (req, res) => {
       date: p.date,
       dish_id: p.dish.id,
       name: p.dish.name,
-      price_cents: p.dish.price_cents,
-      image_path: p.dish.image_path
+      price_cents: p.dish.priceCents,
+      image_path: p.dish.imagePath
     }));
     
     res.json(formatted);
@@ -339,7 +370,7 @@ router.post('/menu-planning', async (req, res) => {
     // Vérifier si déjà programmé
     const existing = await prisma.menuPlanning.findFirst({
       where: {
-        dish_id: dishId,
+        dishId,
         date
       }
     });
@@ -349,7 +380,7 @@ router.post('/menu-planning', async (req, res) => {
     
     const menuPlanning = await prisma.menuPlanning.create({
       data: {
-        dish_id: dishId,
+        dishId,
         date
       }
     });
@@ -376,7 +407,7 @@ router.post('/menu-planning', async (req, res) => {
  */
 router.delete('/menu-planning/:id', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     
     await prisma.menuPlanning.delete({ where: { id } });
     
@@ -399,7 +430,7 @@ router.get('/orders', async (req, res) => {
     
     const whereClause = {};
     if (status) {
-      whereClause.status = status;
+      whereClause.status = status.toUpperCase();
     }
     
     const orders = await prisma.order.findMany({
@@ -407,8 +438,8 @@ router.get('/orders', async (req, res) => {
       include: {
         user: {
           select: {
-            first_name: true,
-            last_name: true,
+            firstName: true,
+            lastName: true,
             phone: true
           }
         },
@@ -420,24 +451,24 @@ router.get('/orders', async (req, res) => {
           }
         }
       },
-      orderBy: { created_at: 'desc' }
+      orderBy: { createdAt: 'desc' }
     });
     
     // Formatter la réponse
     const formatted = orders.map(order => ({
       id: order.id,
-      total_cents: order.total_cents,
-      status: order.status,
-      delivery_address: order.delivery_address,
+      total_cents: order.totalCents,
+      status: order.status.toLowerCase(),
+      delivery_address: order.deliveryAddress,
       notes: order.notes,
-      created_at: order.created_at,
-      first_name: order.user.first_name,
-      last_name: order.user.last_name,
+      created_at: order.createdAt,
+      first_name: order.user.firstName,
+      last_name: order.user.lastName,
       phone: order.user.phone,
       whatsappLink: generateWhatsAppClientLink(order.user.phone),
       items: order.items.map(item => ({
         quantity: item.quantity,
-        unit_price_cents: item.unit_price_cents,
+        unit_price_cents: item.unitPriceCents,
         options: item.options ? JSON.parse(item.options) : [],
         dish_name: item.dish.name
       }))
@@ -456,7 +487,7 @@ router.get('/orders', async (req, res) => {
  */
 router.patch('/orders/:id/status', async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
     const { status } = req.body;
     
     const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled'];
@@ -473,9 +504,22 @@ router.patch('/orders/:id/status', async (req, res) => {
       return res.status(404).json({ error: 'Commande non trouvée' });
     }
     
+    const transitions = {
+      PENDING: ['CONFIRMED', 'CANCELLED'],
+      CONFIRMED: ['PREPARING', 'CANCELLED'],
+      PREPARING: ['READY', 'CANCELLED'],
+      READY: ['DELIVERED', 'CANCELLED'],
+      DELIVERED: [],
+      CANCELLED: []
+    };
+    const nextStatus = status.toUpperCase();
+    if (!transitions[order.status].includes(nextStatus)) {
+      return res.status(409).json({ error: 'Transition de statut non autorisée' });
+    }
+
     await prisma.order.update({
       where: { id },
-      data: { status }
+      data: { status: nextStatus }
     });
     
     res.json({ message: 'Statut mis à jour avec succès' });
@@ -491,6 +535,21 @@ router.patch('/orders/:id/status', async (req, res) => {
  * PATCH /api/admin/settings
  * Modifier les paramètres de la boutique (transaction atomique)
  */
+const editableSettingKeys = new Set([
+  'shop_name', 'shop_phone', 'shop_address', 'shop_description',
+  'opening_time', 'closing_time', 'is_open_override', 'currency',
+  'whatsapp_number', 'min_order_cents', 'delivery_fee_cents',
+  'prep_time_estimate', 'success_message', 'delivery_enabled',
+  'pickup_enabled', 'delivery_radius'
+]);
+
+router.get('/settings', async (req, res) => {
+  const rows = await prisma.setting.findMany({
+    where: { key: { in: [...editableSettingKeys] } }
+  });
+  res.json(Object.fromEntries(rows.map((row) => [row.key, row.value])));
+});
+
 router.patch('/settings', async (req, res) => {
   try {
     const settings = req.body;
@@ -502,16 +561,17 @@ router.patch('/settings', async (req, res) => {
     // Transaction Prisma pour garantir l'atomicité
     await prisma.$transaction(async (tx) => {
       for (const [key, value] of Object.entries(settings)) {
+        if (!editableSettingKeys.has(key)) continue;
         // Validation basique
-        if (typeof value !== 'string' && typeof value !== 'number') {
+        if (!['string', 'number', 'boolean'].includes(typeof value)) {
           throw new Error(`Valeur invalide pour ${key}`);
         }
         
         // Upsert (créer ou mettre à jour)
         await tx.setting.upsert({
           where: { key },
-          update: { value: String(value), updated_at: new Date() },
-          create: { key, value: String(value), updated_at: new Date() }
+          update: { value: String(value), updatedAt: new Date() },
+          create: { key, value: String(value), updatedAt: new Date() }
         });
       }
     });

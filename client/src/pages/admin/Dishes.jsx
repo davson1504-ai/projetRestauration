@@ -154,16 +154,17 @@ const Dishes = () => {
       formDataToSend.append('category', formData.category);
       formDataToSend.append('isAvailable', formData.isAvailable);
       formDataToSend.append('sendNotification', formData.sendNotification);
+      formDataToSend.append('options', JSON.stringify(formData.options));
 
       if (formData.image) {
         formDataToSend.append('image', formData.image);
       }
 
       if (editingDish) {
-        await adminDishesAPI.updateDish(editingDish.id, formDataToSend);
+        await adminDishesAPI.update(editingDish.id, formDataToSend);
         setSuccessMessage('Plat modifié avec succès');
       } else {
-        await adminDishesAPI.createDish(formDataToSend);
+        await adminDishesAPI.create(formDataToSend);
         setSuccessMessage('Plat créé avec succès');
       }
 
@@ -183,7 +184,7 @@ const Dishes = () => {
   const handleDeleteDish = async (dishId) => {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer ce plat ?')) {
       try {
-        await adminDishesAPI.deleteDish(dishId);
+        await adminDishesAPI.delete(dishId);
         setSuccessMessage('Plat supprimé avec succès');
         setTimeout(() => setSuccessMessage(''), 2000);
         fetchDishes();
@@ -405,6 +406,7 @@ const Dishes = () => {
           formData={formData}
           setFormData={setFormData}
           imagePreview={imagePreview}
+          setImagePreview={setImagePreview}
           handleImageChange={handleImageChange}
           handleAddOption={handleAddOption}
           handleRemoveOption={handleRemoveOption}
@@ -426,6 +428,7 @@ const DishModal = ({
   formData,
   setFormData,
   imagePreview,
+  setImagePreview,
   handleImageChange,
   handleAddOption,
   handleRemoveOption,

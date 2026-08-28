@@ -62,7 +62,7 @@ function formatPhoneNumber(phone) {
 function generateDishWhatsAppMessage(dish, settings = {}) {
   const shopName = settings.shop_name || 'Darna Délices';
   const currency = settings.currency || 'DH';
-  const price = (dish.price_cents / 100).toFixed(2);
+  const price = (dish.priceCents / 100).toFixed(2);
   
   const menuUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/menu-du-jour`;
 

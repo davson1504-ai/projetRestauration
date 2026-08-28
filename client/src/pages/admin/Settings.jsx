@@ -53,7 +53,16 @@ const Settings = () => {
       setLoading(true);
       const response = await adminSettingsAPI.get();
       if (response.data) {
-        setFormData({ ...formData, ...response.data });
+        setFormData((current) => ({
+          ...current,
+          ...response.data,
+          min_order_amount: response.data.min_order_cents
+            ? String(Number(response.data.min_order_cents) / 100)
+            : current.min_order_amount,
+          delivery_fee: response.data.delivery_fee_cents
+            ? String(Number(response.data.delivery_fee_cents) / 100)
+            : current.delivery_fee
+        }));
       }
     } catch (error) {
       console.error('Erreur:', error);
@@ -77,7 +86,21 @@ const Settings = () => {
     setSuccessMessage('');
 
     try {
-      await adminSettingsAPI.update(formData);
+      const payload = {
+        shop_name: formData.shop_name,
+        shop_phone: formData.shop_phone,
+        shop_description: formData.shop_description,
+        opening_time: formData.opening_time,
+        closing_time: formData.closing_time,
+        min_order_cents: Math.round(Number(formData.min_order_amount || 0) * 100),
+        prep_time_estimate: formData.prep_time_estimate,
+        success_message: formData.success_message,
+        delivery_enabled: formData.delivery_enabled,
+        pickup_enabled: formData.pickup_enabled,
+        delivery_fee_cents: Math.round(Number(formData.delivery_fee || 0) * 100),
+        delivery_radius: formData.delivery_radius
+      };
+      await adminSettingsAPI.update(payload);
       setSuccessMessage('Paramètres enregistrés avec succès');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (error) {

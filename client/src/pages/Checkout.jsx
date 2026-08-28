@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { ordersAPI, settingsAPI } from '../services/api';
 import { formatPrice } from '../utils/format';
 
-const DELIVERY_FEE_CENTS = 2000; // 20 DH
+const DEFAULT_DELIVERY_FEE_CENTS = 0;
 
 const CITIES = [
   'Casablanca',
@@ -32,6 +32,13 @@ const Checkout = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [deliveryFeeCents, setDeliveryFeeCents] = useState(DEFAULT_DELIVERY_FEE_CENTS);
+
+  useEffect(() => {
+    settingsAPI.getAll()
+      .then((response) => setDeliveryFeeCents(Number(response.data.delivery_fee_cents || 0)))
+      .catch(() => setError('Impossible de charger les paramètres de livraison.'));
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -61,11 +68,16 @@ const Checkout = () => {
   }
 
   const subtotalCents = getTotal();
-  const totalCents = subtotalCents + DELIVERY_FEE_CENTS;
+  const totalCents = subtotalCents + deliveryFeeCents;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!user) {
+      navigate('/login', { state: { from: '/commander' } });
+      return;
+    }
 
     if (!formData.prenom.trim() || !formData.nom.trim()) {
       setError('Veuillez renseigner votre prénom et votre nom');
@@ -82,49 +94,25 @@ const Checkout = () => {
       return;
     }
 
-    // Format phone
-    let cleanPhone = formData.phone.trim().replace(/\s+/g, '');
-    if (!cleanPhone.startsWith('+212')) {
-      if (cleanPhone.startsWith('0')) {
-        cleanPhone = '+212' + cleanPhone.slice(1);
-      } else if (cleanPhone.startsWith('212')) {
-        cleanPhone = '+' + cleanPhone;
-      } else {
-        cleanPhone = '+212' + cleanPhone;
-      }
-    }
-
     setLoading(true);
 
-    const generatedOrderRef = `CS-2024-${Math.floor(1000 + Math.random() * 9000)}`;
-
     try {
-      let backendOrderId = generatedOrderRef;
-      let backendWhatsappLink = null;
-
-      // If user is authenticated, register order in backend
-      try {
-        const items = cartItems.map((item) => ({
-          dishId: item.dish.id,
-          quantity: item.quantity,
-          selectedOptions: item.selectedOptions || []
-        }));
-
-        const response = await ordersAPI.create({
-          items,
-          deliveryAddress: `${formData.adresse}, ${formData.ville}`,
-          notes: formData.notes.trim() || null
-        });
-
-        if (response.data?.orderId) {
-          backendOrderId = `#CS-${response.data.orderId}`;
-        }
-        if (response.data?.whatsappLink) {
-          backendWhatsappLink = response.data.whatsappLink;
-        }
-      } catch (backendErr) {
-        console.warn('Backend order recording skipped or guest mode:', backendErr);
+      const items = cartItems.map((item) => ({
+        dishId: item.dish.id,
+        quantity: item.quantity,
+        selectedOptions: item.selectedOptions || []
+      }));
+      const response = await ordersAPI.create({
+        items,
+        deliveryAddress: `${formData.adresse}, ${formData.ville}`,
+        notes: formData.notes.trim() || null
+      });
+      const order = response.data?.data;
+      if (!order?.order_id) {
+        throw new Error('Réponse de commande invalide');
       }
+      const backendOrderId = order.reference;
+      const backendWhatsappLink = order.whatsapp_link;
 
       // Build structured WhatsApp message
       const itemsListText = cartItems
@@ -141,32 +129,33 @@ const Checkout = () => {
 ----------------------------------
 *N° Commande :* ${backendOrderId}
 *Client :* ${formData.prenom} ${formData.nom}
-*Téléphone :* ${cleanPhone}
+*Téléphone :* ${formData.phone}
 *Adresse :* ${formData.adresse}, ${formData.ville}
 ${formData.notes ? `*Instructions :* ${formData.notes}\n` : ''}
 *Articles commandés :*
 ${itemsListText}
 ----------------------------------
 *Sous-total :* ${formatPrice(subtotalCents)}
-*Livraison :* ${formatPrice(DELIVERY_FEE_CENTS)}
+*Livraison :* ${formatPrice(deliveryFeeCents)}
 *TOTAL :* ${formatPrice(totalCents)}
 ----------------------------------
 _Merci de bien vouloir confirmer la préparation et l'heure de livraison._`;
+      void whatsappText;
 
-      const whatsappNumber = '212600000001';
-      const whatsappUrl = backendWhatsappLink || `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappText)}`;
+      const whatsappUrl = backendWhatsappLink || null;
 
       // Clear cart
       clearCart();
 
       // Open WhatsApp
-      window.open(whatsappUrl, '_blank');
+      if (whatsappUrl) window.open(whatsappUrl, '_blank');
 
       // Navigate to Confirmation Page
       navigate('/commande-confirmee', {
         state: {
+          totalAmount: formatPrice(order.total_cents),
           orderId: backendOrderId,
-          totalAmount: formatPrice(totalCents),
+          status: order.status,
           whatsappLink: whatsappUrl,
           items: cartItems,
           customerName: `${formData.prenom} ${formData.nom}`,
@@ -174,7 +163,7 @@ _Merci de bien vouloir confirmer la préparation et l'heure de livraison._`;
         }
       });
     } catch (err) {
-      setError('Une erreur est survenue lors de la validation');
+      setError(err.response?.data?.message || err.response?.data?.error || 'La commande n’a pas été enregistrée. Réessayez.');
     } finally {
       setLoading(false);
     }
@@ -382,7 +371,7 @@ _Merci de bien vouloir confirmer la préparation et l'heure de livraison._`;
                 <div className="flex justify-between">
                   <span>Livraison</span>
                   <span className="font-medium text-on-surface">
-                    {formatPrice(DELIVERY_FEE_CENTS)}
+                    {formatPrice(deliveryFeeCents)}
                   </span>
                 </div>
               </div>
@@ -417,4 +406,3 @@ _Merci de bien vouloir confirmer la préparation et l'heure de livraison._`;
 };
 
 export default Checkout;
-

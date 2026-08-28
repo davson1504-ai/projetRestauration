@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import prisma from '../database/prisma.js';
 import { generateToken } from '../utils/jwt.js';
 import { isValidMoroccanPhone, isValidPassword } from '../utils/validation.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -113,6 +114,11 @@ router.post('/login', async (req, res) => {
     console.error('Erreur lors de la connexion:', error);
     res.status(500).json({ error: 'Erreur lors de la connexion' });
   }
+});
+
+router.get('/me', authenticate, async (req, res) => {
+  const { id, phone, firstName, lastName, address, role } = req.user;
+  res.json({ id, phone, firstName, lastName, address, role });
 });
 
 export default router;

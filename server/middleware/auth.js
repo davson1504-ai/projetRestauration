@@ -20,7 +20,7 @@ export async function authenticate(req, res, next) {
     // Récupérer l'utilisateur depuis PostgreSQL via Prisma
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, phone: true, first_name: true, last_name: true, role: true }
+      select: { id: true, phone: true, firstName: true, lastName: true, address: true, role: true }
     });
     
     if (!user) {
@@ -38,7 +38,7 @@ export async function authenticate(req, res, next) {
 
 // Middleware pour vérifier le rôle admin
 export function requireAdmin(req, res, next) {
-  if (!req.user || req.user.role !== 'admin') {
+  if (!req.user || req.user.role !== 'ADMIN') {
     return res.status(403).json({ error: 'Accès réservé aux administrateurs' });
   }
   next();

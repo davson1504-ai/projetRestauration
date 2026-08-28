@@ -5,7 +5,7 @@ export function generateWhatsAppOrderLink(order, user, shopPhone) {
   
   // Construction du message (limité en longueur pour les liens wa.me)
   let message = `🏡 *Nouvelle commande Darna Délices*\n\n`;
-  message += `👤 *Client:* ${user.first_name} ${user.last_name}\n`;
+  message += `👤 *Client:* ${user.firstName} ${user.lastName}\n`;
   message += `📱 *Téléphone:* ${user.phone}\n`;
   message += `📍 *Adresse:* ${delivery_address}\n\n`;
   message += `🍽️ *Commande:*\n`;

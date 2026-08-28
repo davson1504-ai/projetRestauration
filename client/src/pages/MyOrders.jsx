@@ -51,9 +51,10 @@ const DEFAULT_ORDERS = [
 ];
 
 const MyOrders = () => {
-  const [orders, setOrders] = useState(DEFAULT_ORDERS);
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [error, setError] = useState('');
 
   const { addToCart } = useCart();
   const navigate = useNavigate();
@@ -62,11 +63,9 @@ const MyOrders = () => {
     const fetchOrders = async () => {
       try {
         const response = await ordersAPI.getMyOrders();
-        if (response.data && response.data.length > 0) {
-          setOrders(response.data);
-        }
+        setOrders(response.data || []);
       } catch (err) {
-        console.warn('API orders fetch failed or offline mode:', err);
+        setError('Impossible de charger vos commandes. Veuillez réessayer.');
       } finally {
         setLoading(false);
       }
@@ -76,6 +75,10 @@ const MyOrders = () => {
   }, []);
 
   const handleReorder = (order) => {
+    if (order.items.some((item) => !item.is_available || item.options?.length)) {
+      setError('Cette commande contient un plat indisponible ou des options à reconfigurer.');
+      return;
+    }
     if (order.items && order.items.length > 0) {
       order.items.forEach((item) => {
         addToCart(
@@ -382,4 +385,3 @@ const MyOrders = () => {
 };
 
 export default MyOrders;
-
