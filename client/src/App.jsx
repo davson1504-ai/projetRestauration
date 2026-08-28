@@ -10,7 +10,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Menu from './pages/Menu';
 import Contact from './pages/Contact';
-import Test from './pages/Test';
 
 // Pages authentification
 import Login from './pages/Login';
@@ -44,9 +43,6 @@ function App() {
       <AuthProvider>
         <CartProvider>
           <Routes>
-            {/* Test page */}
-            <Route path="/test" element={<Test />} />
-            
             {/* Routes publiques avec Layout */}
             <Route path="/" element={<Layout><Home /></Layout>} />
             <Route path="/menu" element={<Layout><Menu /></Layout>} />

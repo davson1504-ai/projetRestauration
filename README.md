@@ -1,200 +1,155 @@
-# 🏡 Darna Délices
+# Projet Light
 
-Application web de vente de plats faits maison marocains avec commandes via WhatsApp.
+Projet Light est une application de restauration encore en développement. Elle comprend une interface client, un panier et un parcours de commande, ainsi qu'un back-office de gestion des plats, menus, commandes et paramètres.
 
-## 📋 Fonctionnalités
+PostgreSQL avec Prisma constitue l'architecture de données cible. Une phase de réparation de l'intégration frontend/API/Prisma est en cours : le dépôt n'est pas encore considéré comme prêt pour la production.
 
-### Pour les clients
-- 🍽️ Consultation du menu et menu du jour
-- 👤 Inscription et connexion sécurisées
-- 🛒 Commande de plats avec options personnalisables
-- 📱 Envoi automatique de commande via WhatsApp
-- 📦 Suivi de l'état des commandes
+## Stack
 
-### Pour l'administration
-- ➕ Gestion complète des plats (CRUD avec images)
-- 📅 Programmation du menu par jour
-- 📋 Gestion des commandes (statuts, contact clients)
-- ⚙️ Configuration de la boutique (nom, horaires, coordonnées)
+- Frontend : React 18, React Router, Vite, Tailwind CSS et Axios
+- Backend : Node.js, Express et API REST
+- Données : PostgreSQL et Prisma ORM
+- Sécurité : JWT, bcrypt, Helmet et limitation de débit
+- Intégrations : Nodemailer et Twilio/WhatsApp
+- Gestionnaire de paquets : npm
 
-## 🛠️ Stack technique
+## Installation
 
-- **Frontend** : React 18 + Vite + React Router + Tailwind CSS
-- **Backend** : Node.js + Express
-- **Base de données** : SQLite (better-sqlite3) en mode WAL
-- **Authentification** : JWT + bcrypt
-- **Upload** : Multer
-- **Prix** : Stockés en centimes (MAD) pour éviter les erreurs de virgule flottante
+Prérequis : Node.js, npm et une instance PostgreSQL accessible.
 
-## 🚀 Installation
-
-### Prérequis
-- Node.js 18+ (recommandé : 24 LTS)
-- npm
-
-### Installation des dépendances
-
-```powershell
-# À la racine du projet
-npm install
-
-# Installation du client
-cd client
-npm install
-
-# Installation du serveur
-cd ..\server
-npm install
+```bash
+npm run install:all
 ```
 
-### Configuration
+Une installation séparée reste possible :
 
-1. Créer le fichier `.env` dans le dossier `server` :
-
-```env
-PORT=3000
-JWT_SECRET=votre_secret_jwt_tres_securise_changez_moi
-NODE_ENV=development
+```bash
+npm install
+cd client && npm install
+cd ../server && npm install
 ```
 
-### Initialisation de la base de données
+Copier ensuite `server/.env.example` vers `server/.env` et renseigner les variables nécessaires. Le fichier `.env` ne doit jamais être commité.
 
-La base de données SQLite sera créée automatiquement au premier démarrage avec des données de démonstration :
-- 6 plats marocains typiques
-- 1 compte admin (téléphone: +212600000001, mot de passe: Admin123!)
-- 1 compte client test (téléphone: +212600000002, mot de passe: Client123!)
-- Menu du jour pré-programmé pour aujourd'hui
+## Frontend
 
-## 🎯 Démarrage
+Le frontend se trouve dans `client/`. Vite écoute par défaut sur `http://localhost:5173` et redirige `/api` et `/uploads` vers le backend local.
 
-### En développement
+```bash
+npm run dev:client
+```
 
-**Terminal 1 - Backend** :
-```powershell
+## Backend
+
+Le serveur se trouve dans `server/` et écoute par défaut sur `http://localhost:3000`.
+
+```bash
+npm run dev:server
+```
+
+## PostgreSQL
+
+Le schéma de référence est `server/prisma/schema.prisma`. Les migrations sont dans `server/prisma/migrations/`.
+
+```bash
 cd server
-npm run dev
+npx prisma validate
 ```
-Le serveur démarre sur `http://localhost:3000`
 
-**Terminal 2 - Frontend** :
-```powershell
-cd client
-npm run dev
+Pour initialiser les données de développement, uniquement sur une base locale prévue à cet effet :
+
+```bash
+cd server
+npm run init-db
 ```
-Le client démarre sur `http://localhost:5173`
 
-### En production
+Ne pas lancer de migration destructive ni de seed contre une base contenant des données à préserver.
 
-```powershell
-# Build du frontend
-cd client
+## Variables d'environnement requises
+
+- `PORT`
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `NODE_ENV`
+- `CLIENT_URL`
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USER`
+- `SMTP_PASS`
+- `EMAIL_FROM`
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_WHATSAPP_NUMBER`
+- `BASE_URL`
+- `FRONTEND_URL`
+
+## Commandes de développement
+
+Depuis la racine :
+
+```bash
+npm run dev:client
+npm run dev:server
 npm run build
-
-# Démarrage du serveur
-cd ..\server
 npm start
 ```
 
-Le serveur sert automatiquement le frontend buildé.
+Depuis `server/` :
 
-## 📱 Comptes de test
-
-### Admin
-- **Téléphone** : +212600000001
-- **Mot de passe** : Admin123!
-
-### Client
-- **Téléphone** : +212600000002
-- **Mot de passe** : Client123!
-
-## 🏗️ Structure du projet
-
+```bash
+npm run dev
+npm run prisma:migrate
+npm run prisma:studio
+npm run init-db
 ```
+
+`prisma:migrate` modifie la base et ne doit être exécuté que volontairement sur l'environnement approprié.
+
+## Build
+
+```bash
+npm run build
+```
+
+Le build frontend est généré dans `client/dist/`. En production, Express sait servir ce dossier lorsque `NODE_ENV=production`.
+
+## Structure du projet
+
+```text
 projetLight/
-├── client/                 # Application React
-│   ├── src/
-│   │   ├── components/    # Composants réutilisables
-│   │   ├── pages/         # Pages de l'application
-│   │   ├── context/       # Contextes React (Auth, etc.)
-│   │   ├── services/      # Appels API
-│   │   └── utils/         # Utilitaires
-│   └── package.json
-│
-├── server/                # API Express
-│   ├── database/          # Fichiers SQLite
-│   ├── uploads/           # Images uploadées
-│   ├── routes/            # Routes API
-│   ├── controllers/       # Logique métier
-│   ├── middleware/        # Middlewares (auth, etc.)
-│   ├── utils/             # Utilitaires serveur
-│   ├── init-db.js         # Initialisation DB + seed
-│   └── package.json
-│
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       ├── services/
+│       └── utils/
+├── server/
+│   ├── database/
+│   ├── middleware/
+│   ├── prisma/
+│   ├── routes/
+│   ├── services/
+│   ├── uploads/
+│   ├── utils/
+│   └── server.js
+├── maquette/
+├── package.json
 └── README.md
 ```
 
-## 📝 API Endpoints
+`maquette/` contient les références visuelles du back-office et doit être conservé pour la future phase UI/UX.
 
-### Publics
-- `GET /api/dishes` - Liste des plats
-- `GET /api/menu-of-the-day` - Menu du jour
-- `GET /api/settings` - Paramètres de la boutique
+## État actuel
 
-### Authentification
-- `POST /api/auth/register` - Inscription
-- `POST /api/auth/login` - Connexion
+- Le redesign du back-office est sauvegardé dans Git.
+- Le frontend compile avec Vite.
+- PostgreSQL/Prisma est l'unique architecture DB cible ; l'ancien héritage SQLite a été retiré.
+- Le contrat entre certaines pages frontend, les services API et Prisma doit encore être réparé.
+- L'authentification et les autorisations doivent être vérifiées de bout en bout.
+- Aucun test automatisé, script de lint ou typecheck n'est actuellement déclaré.
+- Aucun déploiement ou environnement Vercel ne constitue une référence.
+- Le projet n'est pas prêt pour la production.
 
-### Client (authentifié)
-- `POST /api/orders` - Créer une commande
-- `GET /api/orders/my-orders` - Mes commandes
-
-### Admin (authentifié)
-- `GET /api/admin/orders` - Toutes les commandes
-- `PATCH /api/admin/orders/:id/status` - Modifier le statut
-- `POST /api/admin/dishes` - Créer un plat
-- `PATCH /api/admin/dishes/:id` - Modifier un plat
-- `DELETE /api/admin/dishes/:id` - Supprimer un plat
-- `POST /api/admin/menu-planning` - Programmer le menu
-- `GET /api/admin/menu-planning` - Planning du menu
-- `PATCH /api/admin/settings` - Modifier les paramètres
-
-## 🎨 Branding
-
-**Darna Délices** signifie "Notre Maison de Délices" en darija marocaine.
-
-**Palette de couleurs** :
-- Terracotta : `#E07A5F`
-- Doré épice : `#F2A950`
-- Blanc crème : `#F4F1DE`
-- Vert olive : `#81B29A`
-- Bleu nuit : `#3D5A80`
-
-## 🔐 Sécurité
-
-- Mots de passe hashés avec bcrypt (10 rounds)
-- Authentification JWT avec expiration 7 jours
-- Protection CORS configurée
-- Validation des téléphones au format marocain +212
-
-## 📞 Intégration WhatsApp
-
-Les commandes génèrent automatiquement un lien WhatsApp vers l'administrateur avec :
-- Liste des plats commandés
-- Quantités et options
-- Montant total en DH
-- Coordonnées du client
-
-## 🚧 Limitations connues (V1)
-
-- Pas de paiement en ligne (commandes via WhatsApp)
-- Pas de notifications temps réel
-- Une seule zone de livraison
-- Images stockées localement (migration CDN prévue V2)
-
-## 📄 Licence
-
-Propriétaire - Tous droits réservés
-
-## 🤝 Support
-
-Pour toute question ou problème, contactez l'équipe de développement.
+La prochaine phase recommandée est la réparation de l'intégration PostgreSQL/Prisma, de l'authentification et du contrat API frontend/backend. Une passe UI/UX complète avec Impeccable pourra être menée après stabilisation fonctionnelle.
