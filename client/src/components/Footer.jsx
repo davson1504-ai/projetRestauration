@@ -19,10 +19,10 @@ const Footer = () => {
         {/* Brand & Description */}
         <div>
           <div className="font-headline-md text-headline-md text-primary mb-sm font-bold font-display">
-            Chop &amp; Spice
+            Darna Délices
           </div>
           <p className="font-body-md text-body-md text-on-surface-variant max-w-sm">
-            © {currentYear} Chop &amp; Spice Maroc. Saveurs d'Afrique de l'Ouest au cœur du Maghreb.
+            © {currentYear} Darna Délices Maroc. Des plats faits maison, livrés avec soin.
           </p>
         </div>
 
@@ -74,4 +74,3 @@ const Footer = () => {
 };
 
 export default Footer;
-

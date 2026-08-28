@@ -103,7 +103,7 @@ const Login = () => {
               to="/"
               className="inline-block font-display text-2xl md:text-3xl font-bold text-primary italic mb-3 tracking-tight hover:opacity-90 transition-opacity"
             >
-              Chop &amp; Spice
+              Darna Délices
             </Link>
             <h1 className="font-display font-bold text-2xl md:text-3xl text-on-surface mb-2">
               Ravi de vous revoir
@@ -243,4 +243,3 @@ const Login = () => {
 };
 
 export default Login;
-

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -6,6 +6,7 @@ const AdminLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -48,9 +49,10 @@ const AdminLayout = ({ children }) => {
   };
 
   return (
-    <div className="flex h-screen bg-[#f7f9ff]">
+    <div className="flex min-h-screen bg-surface">
+      {menuOpen && <button aria-label="Fermer le menu" className="fixed inset-0 z-30 bg-on-surface/40 lg:hidden" onClick={() => setMenuOpen(false)} />}
       {/* Sidebar */}
-      <aside className="w-[280px] bg-[#2C3E50] text-white flex flex-col">
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col bg-sidebar-navy text-white transition-transform duration-200 lg:static lg:translate-x-0 ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         {/* Logo */}
         <div className="p-6 border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -106,10 +108,11 @@ const AdminLayout = ({ children }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <main className="min-w-0 flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <header className="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between">
+        <header className="flex items-center justify-between gap-3 border-b border-outline-variant/30 bg-surface-container-lowest px-4 py-4 md:px-8">
           <div>
+            <button type="button" aria-label="Ouvrir le menu" onClick={() => setMenuOpen(true)} className="mb-2 rounded-md p-2 text-on-surface hover:bg-surface-container lg:hidden"><span className="material-symbols-outlined">menu</span></button>
             <h2 className="text-2xl font-heading font-bold text-[#091d2e]">
               {navigation.find(item => isActive(item.path))?.name || 'Dashboard Overview'}
             </h2>
@@ -118,9 +121,9 @@ const AdminLayout = ({ children }) => {
             )}
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
             {/* Search */}
-            <div className="relative">
+            <div className="relative hidden md:block">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 search
               </span>
@@ -145,7 +148,7 @@ const AdminLayout = ({ children }) => {
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-y-auto p-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8">
           {children}
         </div>
       </main>

@@ -1,10 +1,10 @@
 import React from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
+import OrderStatusBadge from '../components/OrderStatusBadge';
 
 const OrderConfirmation = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { orderId, totalAmount, whatsappLink } = location.state || {};
+  const { orderId, totalAmount, whatsappLink, status } = location.state || {};
 
   if (!orderId || !totalAmount) {
     return (
@@ -15,14 +15,6 @@ const OrderConfirmation = () => {
       </div>
     );
   }
-
-  const handleOpenWhatsapp = () => {
-    if (whatsappLink) {
-      window.open(whatsappLink, '_blank');
-    } else {
-      window.open('https://wa.me/212600000001', '_blank');
-    }
-  };
 
   return (
     <div className="w-full py-12 md:py-16 flex items-center justify-center px-margin-mobile md:px-margin-desktop">
@@ -59,6 +51,11 @@ const OrderConfirmation = () => {
           <span className="font-display text-xl md:text-2xl text-primary font-bold">
             {totalAmount}
           </span>
+        </div>
+
+        <div className="mb-8 flex w-full items-center justify-between rounded-xl bg-surface-container-low p-4 text-left">
+          <span className="text-sm font-medium text-on-surface">Statut de la commande</span>
+          <OrderStatusBadge status={status} />
         </div>
 
         {/* Timeline */}
@@ -117,19 +114,14 @@ const OrderConfirmation = () => {
 
         {/* Action CTAs */}
         <div className="w-full flex flex-col sm:flex-row gap-3 justify-center">
-          <Link
-            to="/menu"
-            className="bg-primary text-on-primary font-label-md text-xs md:text-sm px-8 py-3.5 rounded-full shadow-[0_8px_20px_rgba(163,61,35,0.25)] hover:opacity-90 transition-all uppercase tracking-wider text-center active:scale-95"
-          >
-            Retour au Menu
+          <Link to="/mes-commandes" className="btn-outline">
+            Voir mes commandes
           </Link>
-          <button
-            onClick={handleOpenWhatsapp}
-            className="bg-surface-container-lowest text-secondary border border-outline font-label-md text-xs md:text-sm px-8 py-3.5 rounded-full hover:border-primary hover:text-primary transition-all flex items-center justify-center gap-2 uppercase tracking-wider shadow-sm active:scale-95"
-          >
+          <Link to="/menu" className="btn-primary">Retour au menu</Link>
+          {whatsappLink && <a href={whatsappLink} target="_blank" rel="noreferrer" className="btn-outline">
             <span className="material-symbols-outlined text-[18px] text-tertiary">chat</span>
-            Suivre sur WhatsApp
-          </button>
+            Contacter sur WhatsApp
+          </a>}
         </div>
       </div>
     </div>

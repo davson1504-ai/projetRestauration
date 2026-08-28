@@ -59,20 +59,20 @@ const MyOrders = () => {
   const { addToCart } = useCart();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const response = await ordersAPI.getMyOrders();
-        setOrders(response.data || []);
-      } catch (err) {
-        setError('Impossible de charger vos commandes. Veuillez réessayer.');
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchOrders = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await ordersAPI.getMyOrders();
+      setOrders(response.data || []);
+    } catch {
+      setError('Impossible de charger vos commandes. Vérifiez votre connexion puis réessayez.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchOrders();
-  }, []);
+  useEffect(() => { fetchOrders(); }, []);
 
   const handleReorder = (order) => {
     if (order.items.some((item) => !item.is_available || item.options?.length)) {
@@ -158,7 +158,17 @@ const MyOrders = () => {
         </header>
 
         {/* Orders Grid */}
-        {orders.length === 0 ? (
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2" aria-label="Chargement des commandes">
+            {[1, 2].map((item) => <div key={item} className="h-72 animate-pulse rounded-xl bg-surface-container" />)}
+          </div>
+        ) : error ? (
+          <div role="alert" className="mx-auto max-w-md rounded-xl border border-error/20 bg-error-container p-8 text-center">
+            <span className="material-symbols-outlined text-3xl text-on-error-container" aria-hidden="true">error</span>
+            <p className="mt-3 font-semibold text-on-error-container">{error}</p>
+            <button type="button" onClick={fetchOrders} className="btn-outline mt-5">Réessayer</button>
+          </div>
+        ) : orders.length === 0 ? (
           <div className="text-center py-16 bg-surface-container-lowest rounded-3xl border border-outline-variant/20 max-w-md mx-auto p-8 shadow-sm">
             <div className="w-16 h-16 bg-primary-container/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="material-symbols-outlined text-3xl">receipt_long</span>
@@ -167,7 +177,7 @@ const MyOrders = () => {
               Aucune commande passée
             </p>
             <p className="text-on-surface-variant text-sm mb-6">
-              Vous n'avez pas encore passé de commande chez Chop & Spice.
+              Vous n'avez pas encore passé de commande chez Darna Délices.
             </p>
             <Link to="/menu" className="btn-primary inline-block">
               Découvrir la carte

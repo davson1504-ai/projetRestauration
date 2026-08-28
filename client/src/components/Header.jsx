@@ -54,7 +54,7 @@ const Header = () => {
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
           <span className="font-display font-bold text-2xl md:text-3xl text-primary tracking-tight transition-transform group-hover:scale-105 duration-200">
-            Chop & Spice
+            Darna Délices
           </span>
         </Link>
 

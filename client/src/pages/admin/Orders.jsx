@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { adminOrdersAPI } from '../../services/api';
-import { formatPrice, translateOrderStatus } from '../../utils/format';
+import { formatPrice } from '../../utils/format';
+import OrderStatusBadge from '../../components/OrderStatusBadge';
+import { orderStatusMeta } from '../../utils/orderStatus';
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -11,6 +13,8 @@ const Orders = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   const statusTabs = [
     { key: 'all', label: 'Toutes', status: null },
@@ -18,7 +22,8 @@ const Orders = () => {
     { key: 'confirmed', label: 'Confirmées', status: 'confirmed' },
     { key: 'preparing', label: 'En préparation', status: 'preparing' },
     { key: 'ready', label: 'Prêtes', status: 'ready' },
-    { key: 'delivered', label: 'Livrées', status: 'delivered' }
+    { key: 'delivered', label: 'Livrées', status: 'delivered' },
+    { key: 'cancelled', label: 'Annulées', status: 'cancelled' }
   ];
 
   useEffect(() => {
@@ -35,7 +40,9 @@ const Orders = () => {
       const response = await adminOrdersAPI.getAll();
       setOrders(response.data || []);
     } catch (error) {
+      setErrorMessage('La mise à jour a échoué. La commande reste inchangée.');
       console.error('Erreur:', error);
+      setUpdatingOrderId(null);
     } finally {
       setLoading(false);
     }
@@ -60,14 +67,20 @@ const Orders = () => {
   };
 
   const handleStatusChange = async (orderId, newStatus) => {
+    setUpdatingOrderId(orderId);
+    setErrorMessage('');
     try {
       await adminOrdersAPI.updateStatus(orderId, newStatus);
       fetchOrders();
+      setUpdatingOrderId(null);
     } catch (error) {
+      setErrorMessage('La mise à jour a échoué. La commande reste inchangée.');
+      setUpdatingOrderId(null);
       console.error('Erreur:', error);
-      alert('Erreur lors de la mise à jour');
     }
   };
+
+  const nextStatus = (status) => ({ pending: 'confirmed', confirmed: 'preparing', preparing: 'ready', ready: 'delivered' })[status];
 
   const handleBulkStatusChange = async (newStatus) => {
     if (selectedOrders.size === 0) return;
@@ -141,6 +154,7 @@ const Orders = () => {
       </div>
 
       {/* Tabs */}
+      {errorMessage && <div role="alert" className="rounded-xl border border-error/20 bg-error-container px-4 py-3 text-sm font-medium text-on-error-container">{errorMessage}</div>}
       <div className="bg-white rounded-xl border border-gray-100 p-2 flex gap-2 overflow-x-auto">
         {statusTabs.map(tab => (
           <button
@@ -250,18 +264,12 @@ const Orders = () => {
                     </span>
                   </td>
                   <td className="py-4 px-4">
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer ${getStatusColor(order.status)}`}
-                    >
-                      <option value="pending">En attente</option>
-                      <option value="confirmed">Confirmée</option>
-                      <option value="preparing">En préparation</option>
-                      <option value="ready">Prête</option>
-                      <option value="delivered">Livrée</option>
-                      <option value="cancelled">Annulée</option>
-                    </select>
+                    <OrderStatusBadge status={order.status} />
+                    {nextStatus(order.status) && (
+                      <button type="button" disabled={updatingOrderId === order.id} onClick={() => handleStatusChange(order.id, nextStatus(order.status))} className="mt-2 block text-xs font-semibold text-primary underline disabled:no-underline">
+                        {updatingOrderId === order.id ? 'Mise à jour…' : `Passer à : ${orderStatusMeta(nextStatus(order.status)).label}`}
+                      </button>
+                    )}
                   </td>
                   <td className="py-4 px-4 text-sm text-gray-600">
                     {new Date(order.created_at).toLocaleDateString('fr-FR', {

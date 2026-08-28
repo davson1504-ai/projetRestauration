@@ -6,6 +6,18 @@
   body {
     @apply bg-surface font-sans text-on-surface antialiased overflow-x-hidden;
   }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-surface;
+  }
+
+  button:disabled, input:disabled, select:disabled, textarea:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  ::selection {
+    @apply bg-primary-fixed text-on-primary-fixed;
+  }
 }
 
 .bogolan-pattern {
@@ -36,15 +48,15 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-primary-container hover:opacity-90 text-on-primary font-semibold py-3 px-6 rounded-full transition-all duration-200 shadow-[0_4px_12px_rgba(231,111,81,0.2)] active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 bg-primary-container px-6 py-3 font-semibold text-on-primary transition-all duration-200 shadow-[0_4px_12px_rgba(231,111,81,0.2)] hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   
   .btn-secondary {
-    @apply bg-secondary-container hover:opacity-90 text-on-secondary font-semibold py-3 px-6 rounded-full transition-all duration-200 shadow-md active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 bg-secondary-container px-6 py-3 font-semibold text-on-secondary transition-all duration-200 shadow-md hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   
   .btn-outline {
-    @apply border border-outline bg-surface-container-lowest text-on-surface hover:border-primary-container hover:text-primary-container font-semibold py-3 px-6 rounded-full transition-all duration-200 active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 border border-outline bg-surface-container-lowest px-6 py-3 font-semibold text-on-surface transition-all duration-200 hover:border-primary-container hover:text-primary-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   
   .card {
@@ -52,7 +64,7 @@
   }
   
   .input-field {
-    @apply w-full px-4 py-3 bg-surface-container-lowest border border-outline/30 rounded-lg focus:border-primary focus:outline-none transition-colors text-on-surface;
+    @apply w-full border border-outline/40 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none;
   }
   
   .section-title {
@@ -63,4 +75,3 @@
     @apply font-body text-lg text-on-surface-variant mb-8;
   }
 }
-
