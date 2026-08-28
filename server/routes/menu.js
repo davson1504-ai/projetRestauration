@@ -19,12 +19,9 @@ router.get('/', async (req, res) => {
     
     // Récupérer les plats du menu du jour avec Prisma
     const menuPlannings = await prisma.menuPlanning.findMany({
-      where: {
-        date: today
-      },
+      where: { date: today, dish: { isAvailable: true } },
       select: {
         dish: {
-          where: { isAvailable: true },
           select: {
             id: true,
             name: true,
@@ -86,12 +83,9 @@ router.get('/:date', async (req, res) => {
     
     // Récupérer les plats du menu pour la date spécifiée
     const menuPlannings = await prisma.menuPlanning.findMany({
-      where: {
-        date
-      },
+      where: { date, dish: { isAvailable: true } },
       select: {
         dish: {
-          where: { isAvailable: true },
           select: {
             id: true,
             name: true,

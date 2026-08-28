@@ -83,7 +83,7 @@ const Home = () => {
   };
 
   const whatsappPhone = settings.whatsapp_number || '212600000001';
-  const whatsappUrl = `https://wa.me/${whatsappPhone.replace(/[^0-9]/g, '')}?text=Bonjour%20Chop%20%26%20Spice%2C%20je%20souhaite%20commander`;
+  const whatsappUrl = `https://wa.me/${whatsappPhone.replace(/[^0-9]/g, '')}?text=Bonjour%20Darna%20D%C3%A9lices%2C%20je%20souhaite%20commander`;
 
   // Filtered dishes
   const filteredDishes = dishes.filter(

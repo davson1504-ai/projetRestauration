@@ -292,7 +292,7 @@ const Menu = () => {
                 Voir mon panier
               </Link>
               <a
-                href="https://wa.me/212600000001?text=Bonjour%20Chop%20%26%20Spice%2C%20je%20souhaite%20commander"
+                href="/contact"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-outline flex items-center justify-center gap-2"

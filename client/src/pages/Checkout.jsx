@@ -125,7 +125,7 @@ const Checkout = () => {
         })
         .join('\n');
 
-      const whatsappText = `*🍽️ NOUVELLE COMMANDE - CHOP & SPICE*
+      const whatsappText = `*🍽️ NOUVELLE COMMANDE - DARNA DÉLICES*
 ----------------------------------
 *N° Commande :* ${backendOrderId}
 *Client :* ${formData.prenom} ${formData.nom}
