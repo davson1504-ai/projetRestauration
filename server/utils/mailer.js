@@ -32,7 +32,7 @@ function getTransporter() {
       pass: process.env.SMTP_PASS,
     },
     tls: {
-      rejectUnauthorized: false // Pour les certificats auto-signés (dev)
+      // Use Nodemailer's secure TLS defaults; do not bypass certificate validation.
     }
   });
 
