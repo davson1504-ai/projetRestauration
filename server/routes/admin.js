@@ -12,6 +12,7 @@ import { isValidDate } from '../utils/validation.js';
 import { generateWhatsAppClientLink } from '../utils/whatsapp.js';
 import { notifyClientsAsync, notifyClientsNewDish } from '../services/notificationService.js';
 import { serializeDish } from '../utils/serializers.js';
+import { canTransitionOrderStatus } from '../utils/orderStatus.js';
 
 const router = express.Router();
 
@@ -504,16 +505,8 @@ router.patch('/orders/:id/status', async (req, res) => {
       return res.status(404).json({ error: 'Commande non trouvée' });
     }
     
-    const transitions = {
-      PENDING: ['CONFIRMED', 'CANCELLED'],
-      CONFIRMED: ['PREPARING', 'CANCELLED'],
-      PREPARING: ['READY', 'CANCELLED'],
-      READY: ['DELIVERED', 'CANCELLED'],
-      DELIVERED: [],
-      CANCELLED: []
-    };
     const nextStatus = status.toUpperCase();
-    if (!transitions[order.status].includes(nextStatus)) {
+    if (!canTransitionOrderStatus(order.status, nextStatus)) {
       return res.status(409).json({ error: 'Transition de statut non autorisée' });
     }
 

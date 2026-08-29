@@ -3,7 +3,7 @@ import prisma from '../database/prisma.js';
 
 const router = express.Router();
 
-const publicSettingKeys = [
+export const publicSettingKeys = [
   'shop_name', 'shop_phone', 'shop_address', 'shop_description',
   'opening_time', 'closing_time', 'is_open_override', 'currency',
   'whatsapp_number', 'min_order_cents', 'delivery_fee_cents',

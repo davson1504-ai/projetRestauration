@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { isValidMoroccanPhone, isValidPassword } from '../utils/validation.js';
 import { generateToken, verifyToken } from '../utils/jwt.js';
 import { serializeDish } from '../utils/serializers.js';
+import bcrypt from 'bcrypt';
+import { publicSettingKeys } from '../routes/settings.js';
+import { canTransitionOrderStatus } from '../utils/orderStatus.js';
 
 test('validates account credentials', () => {
   assert.equal(isValidMoroccanPhone('+212612345678'), true);
@@ -38,4 +41,22 @@ test('serializes dishes to the public API contract without broken upload URLs', 
     is_available: true,
     options: [{ id: 2, name: 'Option', price_cents: 200 }]
   });
+});
+
+test('bcrypt 6 verifies correct and incorrect passwords', async () => {
+  const hash = await bcrypt.hash('PreviewPassword1!', 10);
+  assert.equal(await bcrypt.compare('PreviewPassword1!', hash), true);
+  assert.equal(await bcrypt.compare('wrong-password', hash), false);
+});
+
+test('public settings allowlist never exposes secret keys', () => {
+  const serialized = Object.fromEntries(publicSettingKeys.map((key) => [key, 'value']));
+  for (const forbidden of ['JWT_SECRET', 'DATABASE_URL', 'SMTP_PASS', 'TWILIO_AUTH_TOKEN', 'password', 'credentials']) {
+    assert.equal(Object.hasOwn(serialized, forbidden), false);
+  }
+});
+
+test('order status transitions enforce the backend state machine', () => {
+  assert.equal(canTransitionOrderStatus('PENDING', 'CONFIRMED'), true);
+  assert.equal(canTransitionOrderStatus('DELIVERED', 'PENDING'), false);
 });
