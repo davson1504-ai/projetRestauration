@@ -26,7 +26,7 @@ const MenuPlanning = () => {
         dishesAPI.getAll()
       ]);
 
-      setMenuDishes(menuRes.data?.dishes || []);
+      setMenuDishes(Array.isArray(menuRes.data) ? menuRes.data : menuRes.data?.dishes || []);
       setAvailableDishes(dishesRes.data || []);
     } catch (error) {
       console.error('Erreur:', error);
