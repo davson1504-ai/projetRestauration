@@ -63,7 +63,7 @@ const generalLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
   max: 100,
   message: { error: 'Trop de requêtes. Veuillez ralentir.' },
-  skip: (req) => IS_PRODUCTION === false,
+  skip: () => IS_PRODUCTION === false,
 });
 
 // ============ MIDDLEWARES EXPRESS ============
@@ -95,7 +95,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Route de santé
-app.get('/api/health', async (req, res) => {
+app.get('/api/health', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ 
@@ -105,7 +105,7 @@ app.get('/api/health', async (req, res) => {
       database: 'PostgreSQL',
       timestamp: new Date().toISOString()
     });
-  } catch (error) {
+  } catch {
     res.status(503).json({ 
       status: 'error', 
       message: 'Database connection failed',
@@ -120,7 +120,7 @@ if (IS_PRODUCTION) {
   const frontendPath = join(__dirname, '../client/dist');
   if (existsSync(frontendPath)) {
     app.use(express.static(frontendPath));
-    app.get('*', (req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(join(frontendPath, 'index.html'));
     });
     console.log('📦 Frontend servi depuis:', frontendPath);
@@ -129,7 +129,7 @@ if (IS_PRODUCTION) {
 
 // ============ GESTION GLOBALE DES ERREURS ============
 
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
   console.error('❌ Erreur serveur:', err);
   const message = IS_PRODUCTION ? 'Une erreur interne est survenue' : err.message;
   const statusCode = err.statusCode || 500;
@@ -183,7 +183,7 @@ process.on('uncaughtException', (err) => {
   shutdown('uncaughtException');
 });
 
-process.on('unhandledRejection', (reason, promise) => {
+process.on('unhandledRejection', (reason, _promise) => {
   console.error('💥 Promesse rejetée non gérée:', reason);
   shutdown('unhandledRejection');
 });

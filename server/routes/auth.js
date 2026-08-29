@@ -103,7 +103,8 @@ router.post('/login', async (req, res) => {
     const token = generateToken({ userId: user.id, role: user.role.toLowerCase() });
     
     // Retourner les infos utilisateur (sans le hash du mot de passe)
-    const { passwordHash, ...userWithoutPassword } = user;
+    const userWithoutPassword = { ...user };
+    delete userWithoutPassword.passwordHash;
     
     res.json({
       message: 'Connexion réussie',
