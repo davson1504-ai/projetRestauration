@@ -6,6 +6,7 @@
 import express from 'express';
 import prisma from '../database/prisma.js';
 import { serializeDish } from '../utils/serializers.js';
+import { buildAvailableMenuWhere } from '../utils/menuOfDay.js';
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ router.get('/', async (req, res) => {
     
     // Récupérer les plats du menu du jour avec Prisma
     const menuPlannings = await prisma.menuPlanning.findMany({
-      where: { date: today, dish: { isAvailable: true } },
+      where: buildAvailableMenuWhere(today),
       select: {
         dish: {
           select: {
@@ -83,7 +84,7 @@ router.get('/:date', async (req, res) => {
     
     // Récupérer les plats du menu pour la date spécifiée
     const menuPlannings = await prisma.menuPlanning.findMany({
-      where: { date, dish: { isAvailable: true } },
+      where: buildAvailableMenuWhere(date),
       select: {
         dish: {
           select: {

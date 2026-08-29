@@ -6,6 +6,7 @@ import { serializeDish } from '../utils/serializers.js';
 import bcrypt from 'bcrypt';
 import { publicSettingKeys } from '../routes/settings.js';
 import { canTransitionOrderStatus } from '../utils/orderStatus.js';
+import { buildAvailableMenuWhere } from '../utils/menuOfDay.js';
 
 test('validates account credentials', () => {
   assert.equal(isValidMoroccanPhone('+212612345678'), true);
@@ -59,4 +60,11 @@ test('public settings allowlist never exposes secret keys', () => {
 test('order status transitions enforce the backend state machine', () => {
   assert.equal(canTransitionOrderStatus('PENDING', 'CONFIRMED'), true);
   assert.equal(canTransitionOrderStatus('DELIVERED', 'PENDING'), false);
+});
+
+test('menu of the day Prisma filter keeps the available dish relation', () => {
+  assert.deepEqual(buildAvailableMenuWhere('2026-09-01'), {
+    date: '2026-09-01',
+    dish: { isAvailable: true }
+  });
 });
