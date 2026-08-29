@@ -89,7 +89,7 @@ const Register = () => {
       } else {
         setError(result.error);
       }
-    } catch (err) {
+    } catch {
       setError('Une erreur est survenue lors de l\'inscription');
     } finally {
       setLoading(false);

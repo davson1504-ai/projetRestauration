@@ -18,7 +18,7 @@ export function generateToken(payload) {
 export function verifyToken(token) {
   try {
     return jwt.verify(token, getJwtSecret());
-  } catch (error) {
+  } catch {
     return null;
   }
 }

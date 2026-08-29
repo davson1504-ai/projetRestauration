@@ -17,7 +17,7 @@ const MenuOfTheDay = () => {
   const [customQuantity, setCustomQuantity] = useState(1);
 
   const { addToCart } = useCart();
-  const navigate = useNavigate();
+
 
   useEffect(() => {
     const fetchMenu = async () => {
