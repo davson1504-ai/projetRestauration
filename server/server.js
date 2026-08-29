@@ -56,6 +56,7 @@ const authLimiter = rateLimit({
   message: { error: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
+  skip: () => !IS_PRODUCTION,
 });
 
 // Rate limiting général
