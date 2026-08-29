@@ -31,6 +31,7 @@ export function parseStoredOptions(value) {
 export function serializeOrder(order, includeUser = false) {
   return {
     id: order.id,
+    reference: `CS-${String(order.id).padStart(6, '0')}`,
     user_id: order.userId,
     total_cents: order.totalCents,
     status: order.status.toLowerCase(),

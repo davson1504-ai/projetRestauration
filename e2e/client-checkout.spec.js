@@ -20,4 +20,13 @@ test('authenticated client creates an order from checkout and sees confirmation'
   await created;
   await page.waitForURL('**/commande-confirmee');
   await expect(page.getByText('Votre commande est en route !')).toBeVisible();
+  const reference = await page.getByText(/^CS-/).innerText();
+  await page.getByRole('link', { name: 'Voir mes commandes' }).click();
+  await page.waitForURL('**/mes-commandes');
+  await expect(page.getByText(reference)).toBeVisible();
+});
+
+test('direct confirmation route has no fabricated order', async ({ page }) => {
+  await page.goto('/commande-confirmee', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'Aucune commande à confirmer' })).toBeVisible();
 });

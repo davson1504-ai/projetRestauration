@@ -141,9 +141,9 @@ const MyOrders = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {orders.map((order) => {
-              const orderRef = order.id.toString().startsWith('#')
+              const orderRef = order.reference || (order.id.toString().startsWith('#')
                 ? order.id
-                : `#${order.id}`;
+                : `#${order.id}`);
               const dateText =
                 order.display_date ||
                 new Date(order.created_at || Date.now()).toLocaleDateString('fr-MA', {
