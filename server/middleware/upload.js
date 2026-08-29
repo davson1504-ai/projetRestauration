@@ -26,7 +26,9 @@ const fileFilter = (req, file, cb) => {
   if (mimetype && ext) {
     return cb(null, true);
   }
-  cb(new Error('Type de fichier non supporté. Utilisez JPG, PNG, GIF ou WebP.'));
+  const error = new Error('Unsupported file type. Use JPG, PNG, GIF or WebP.');
+  error.statusCode = 400;
+  cb(error);
 };
 
 // Configuration de multer
