@@ -12,7 +12,7 @@ export function serializeDish(dish) {
     name: dish.name,
     description: dish.description,
     price_cents: dish.priceCents,
-    image_path: dish.imagePath,
+    image_path: getPublicImagePath(dish.imagePath),
     category: dish.category,
     is_available: dish.isAvailable,
     ...(dish.options ? { options: dish.options.map(serializeOption) } : {})
@@ -51,4 +51,13 @@ export function serializeOrder(order, includeUser = false) {
       is_available: item.dish.isAvailable
     }))
   };
+}
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+function getPublicImagePath(imagePath) {
+  if (!imagePath?.startsWith('/uploads/')) return imagePath || null;
+
+  const filename = imagePath.slice('/uploads/'.length);
+  return existsSync(join(process.cwd(), 'uploads', filename)) ? imagePath : null;
 }

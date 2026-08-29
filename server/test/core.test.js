@@ -17,7 +17,7 @@ test('generates and validates a JWT payload', () => {
   assert.equal(verifyToken('invalid-token'), null);
 });
 
-test('serializes Prisma dishes to the public API contract', () => {
+test('serializes dishes to the public API contract without broken upload URLs', () => {
   const result = serializeDish({
     id: 1,
     name: 'Plat',
@@ -33,7 +33,7 @@ test('serializes Prisma dishes to the public API contract', () => {
     name: 'Plat',
     description: null,
     price_cents: 1200,
-    image_path: '/uploads/plat.jpg',
+    image_path: null,
     category: 'Menu',
     is_available: true,
     options: [{ id: 2, name: 'Option', price_cents: 200 }]
