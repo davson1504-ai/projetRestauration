@@ -1,6 +1,6 @@
-import { createContext, useEffect, useState, useContext } from 'react';
+import { useEffect, useState } from 'react';
+import { CartContext } from './CartContextValue';
 
-const CartContext = createContext(null);
 const STORAGE_KEY = 'darna-delices.cart.v1';
 
 const readCart = () => {
@@ -12,14 +12,6 @@ const readCart = () => {
   } catch {
     return [];
   }
-};
-
-export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error('useCart doit être utilisé dans un CartProvider');
-  }
-  return context;
 };
 
 export const CartProvider = ({ children }) => {

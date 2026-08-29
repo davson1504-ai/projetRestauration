@@ -188,7 +188,7 @@ const Dishes = () => {
         setSuccessMessage('Plat supprimé avec succès');
         setTimeout(() => setSuccessMessage(''), 2000);
         fetchDishes();
-      } catch (error) {
+      } catch {
         setErrorMessage('Erreur lors de la suppression');
       }
     }

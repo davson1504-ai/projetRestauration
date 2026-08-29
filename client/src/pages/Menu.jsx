@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { dishesAPI } from '../services/api';
 import DishCard from '../components/DishCard';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 import { formatPrice } from '../utils/format';
 
 
@@ -113,6 +113,7 @@ const Menu = () => {
           </p>
         </div>
 
+        {error && <p role="alert" className="mb-6 text-center text-sm text-error">{error}</p>}
         {/* Search & Category Filter Section */}
         <div className="mb-10 flex flex-col md:flex-row gap-4 items-center justify-between">
           {/* Search bar */}

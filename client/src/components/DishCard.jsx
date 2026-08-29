@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { formatPrice } from '../utils/format';
 import { getDishImageUrl, getPlaceholderImageUrl } from '../utils/images';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 
 const DishCard = ({ dish, onSelect, badge }) => {
   const { addToCart } = useCart();

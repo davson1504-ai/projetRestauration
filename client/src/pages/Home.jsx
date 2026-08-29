@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { menuAPI, settingsAPI } from '../services/api';
 import DishCard from '../components/DishCard';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 
 
 const CATEGORIES = ['Plats Chauds', 'Snacks', 'ProtÃ©ines', 'Boissons'];

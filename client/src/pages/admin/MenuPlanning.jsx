@@ -54,7 +54,7 @@ const MenuPlanning = () => {
       setSuccessMessage('Plat retiré du menu');
       setTimeout(() => setSuccessMessage(''), 2000);
       fetchData();
-    } catch (error) {
+    } catch {
       setErrorMessage('Erreur lors de la suppression');
       setTimeout(() => setErrorMessage(''), 3000);
     }
