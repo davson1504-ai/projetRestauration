@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 for (const width of [390, 768]) {
   test(`admin drawer works at ${width}px`, async ({ page }) => {

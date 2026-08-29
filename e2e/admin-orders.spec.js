@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('admin advances an eligible order through the status UI', async ({ page }) => {
   await page.goto('/login', { waitUntil: 'domcontentloaded' });

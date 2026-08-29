@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('admin creates and removes a dish with a valid PNG upload', async ({ page }) => {
   const name = `QA-E2E-IMAGE-${Date.now()}`;

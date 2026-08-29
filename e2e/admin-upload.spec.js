@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('admin upload rejects a non-image with a client error, never a 500', async ({ page }) => {
   await page.goto('/login', { waitUntil: 'domcontentloaded' });

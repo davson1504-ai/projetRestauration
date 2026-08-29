@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 const routes = ['/', '/menu', '/menu-du-jour', '/login', '/register'];
 const viewports = [

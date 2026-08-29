@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('admin settings persist through refresh and are restored', async ({ page }) => {
   await page.goto('/login', { waitUntil: 'domcontentloaded' });

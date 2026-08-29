@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('registration validates fields, creates one QA account, and rejects a duplicate', async ({ page }) => {
   const suffix = Date.now();

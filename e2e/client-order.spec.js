@@ -1,4 +1,4 @@
-import { test, expect } from '../client/node_modules/@playwright/test/index.js';
+import { test, expect } from './test-fixtures.js';
 
 test('cart persists across reload and supports quantity changes and deletion', async ({ page }) => {
   await page.goto('/menu', { waitUntil: 'domcontentloaded' });
