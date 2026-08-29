@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 
@@ -7,6 +7,14 @@ const AdminLayout = ({ children }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -72,6 +80,7 @@ const AdminLayout = ({ children }) => {
             <Link
               key={item.path}
               to={item.path}
+              onClick={() => setMenuOpen(false)}
               className={`
                 flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all
                 ${isActive(item.path)
