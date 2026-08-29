@@ -46,6 +46,7 @@ logs/
 
 # Testing
 coverage/
+test-results/
 .nyc_output/
 .vite/
 
