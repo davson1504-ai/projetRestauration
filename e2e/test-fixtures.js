@@ -10,15 +10,21 @@ const isExpectedFailure = (url, status) => (
 export const test = base.extend({
   networkAndConsoleAudit: [async ({ page }, use) => {
     const unexpected = [];
+    const expectedStatusCodes = new Set();
     const onConsole = (message) => {
-      if (message.type() === 'error') unexpected.push(`console: ${message.text()}`);
+      const isExpectedResourceFailure = [...expectedStatusCodes]
+        .some((status) => message.text().includes(`status of ${status}`));
+      if (message.type() === 'error' && !isExpectedResourceFailure) {
+        unexpected.push(`console: ${message.text()}`);
+      }
     };
     const onPageError = (error) => unexpected.push(`pageerror: ${error.message}`);
     const onResponse = (response) => {
       const url = response.url();
       const status = response.status();
-      if (url.startsWith('http://127.0.0.1:') && status >= 400 && !isExpectedFailure(url, status)) {
-        unexpected.push(`HTTP ${status}: ${url}`);
+      if (url.startsWith('http://127.0.0.1:') && status >= 400) {
+        if (isExpectedFailure(url, status)) expectedStatusCodes.add(status);
+        else unexpected.push(`HTTP ${status}: ${url}`);
       }
     };
 
