@@ -174,7 +174,6 @@ const Dishes = () => {
         fetchDishes();
       }, 1500);
     } catch (error) {
-      console.error('Erreur:', error);
       setErrorMessage(error.response?.data?.error || 'Erreur lors de l\'enregistrement');
     } finally {
       setSubmitting(false);
