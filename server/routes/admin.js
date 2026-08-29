@@ -5,6 +5,8 @@
  */
 
 import express from 'express';
+import { existsSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import prisma from '../database/prisma.js';
 import { authenticateAdmin } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
@@ -186,6 +188,10 @@ router.delete('/dishes/:id', async (req, res) => {
     
     // Suppression en cascade grâce aux relations Prisma
     await prisma.dish.delete({ where: { id } });
+    if (dish.imagePath?.startsWith('/uploads/')) {
+      const imageFile = join(process.cwd(), 'uploads', dish.imagePath.slice('/uploads/'.length));
+      if (existsSync(imageFile)) unlinkSync(imageFile);
+    }
     
     res.json({ message: 'Plat supprimé avec succès' });
   } catch (error) {
