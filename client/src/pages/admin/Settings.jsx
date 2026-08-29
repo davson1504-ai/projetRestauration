@@ -56,6 +56,10 @@ const Settings = () => {
         setFormData((current) => ({
           ...current,
           ...response.data,
+          email_enabled: response.data.email_enabled === true || response.data.email_enabled === 'true',
+          whatsapp_enabled: response.data.whatsapp_enabled === true || response.data.whatsapp_enabled === 'true',
+          delivery_enabled: response.data.delivery_enabled === true || response.data.delivery_enabled === 'true',
+          pickup_enabled: response.data.pickup_enabled === true || response.data.pickup_enabled === 'true',
           min_order_amount: response.data.min_order_cents
             ? String(Number(response.data.min_order_cents) / 100)
             : current.min_order_amount,
