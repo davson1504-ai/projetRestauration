@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { settingsAPI } from '../services/api';
 import { formatPhone } from '../utils/format';
 

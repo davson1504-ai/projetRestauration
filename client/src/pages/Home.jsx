@@ -1,42 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { menuAPI, settingsAPI } from '../services/api';
 import DishCard from '../components/DishCard';
 import { useCart } from '../context/CartContext';
 
-const DEFAULT_FEATURED_DISHES = [
-  {
-    id: 'f-1',
-    name: 'Ayimolou',
-    price_cents: 4500,
-    price: 45,
-    badge: 'Populaire',
-    category: 'Plats Chauds',
-    description: 'Riz aux haricots parfumé, accompagné de sa sauce tomate épicée, piment noir et œuf.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCw1YMSBbClLyEykOhBOWhqAqFYLGk56g7K38ACFfEvzMNzkg4UNXuIPBY8-bkkYrnvZaLCMhiUbu7-sACOdnx_QGE9be8WEa-tdmMJwLnBgCyah9Jbp7q0UaTzGMNB7sEMrGxJaG9J3i388PaFex1bzGa5S5bYpreUk5hMSn7yUxjpyYU3fkIFISnCgYo8V9K5Rd1bp2vStOd_CXgZiIXszGW3_q4UehfoQf1eKz6-ly0QjNNxvjfgGQ',
-  },
-  {
-    id: 'f-2',
-    name: 'Riz au gras',
-    price_cents: 5000,
-    price: 50,
-    category: 'Plats Chauds',
-    description: 'Riz mijoté dans un bouillon riche à la tomate et aux épices douces, avec poulet.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDNWoreuy1ANVjl9CFhXChAS0sSG_qcr94lvrNEXtUMIcW8uLTBSmGoKn0gQtECvUSljfRy6W4yuwrmtVxbcGxrh0p-b-HkY_8jxzPJ1HwWD_NI47R4ibHMMoQi8MXEDHWgnMAnBZY_4lQXj-5CI61rOM7F7ytII6XGuCGUyqGMQi9Ol4HQUdr_MwgVbyANezk6qbDA00MgRwL0ehHme5xf5zw4HPkEj4uYYqDn9CF-z0F7J2UahOvShw',
-  },
-  {
-    id: 'f-3',
-    name: 'Pastels (x3)',
-    price_cents: 2500,
-    price: 25,
-    badge: 'Snack',
-    category: 'Snacks',
-    description: 'Beignets salés croustillants farcis au poisson ou à la viande, servis avec sauce piquante.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAAniyiyGyAyojUkvJ3XZCWAZBRstPrSvmgmbhJGeiucqMMEKfb50ZysBzcw1ZZoQCifbKDpNKcmhKEGopNI_e6UDs0eJgLTS7eHEitdB0nURtr7Esby8wwyg0Lt3ureQnh5hmB8GgqZnxd7HxekTKS1XQu5DPu4WuatScf31UBSwOh8S34hHNv-NPO-5ZUUdlvL2U5kytNjiIHwq5Ei1H1XYqxW7DspCZq1NMfbFzNqL35SAAbvUKyew',
-  }
-];
 
-const CATEGORIES = ['Plats Chauds', 'Snacks', 'Protéines', 'Boissons'];
+const CATEGORIES = ['Plats Chauds', 'Snacks', 'ProtÃ©ines', 'Boissons'];
 
 const Home = () => {
   const { addToCart } = useCart();
@@ -61,7 +30,7 @@ const Home = () => {
           setSettings(settingsRes.value.data);
         }
       } catch (error) {
-        console.error('Erreur lors du chargement des données:', error);
+        console.error('Erreur lors du chargement des donnÃ©es:', error);
       }
     };
 
@@ -71,10 +40,10 @@ const Home = () => {
   const handleAddPromo = () => {
     const promoDish = {
       id: 'promo-fionfion',
-      name: 'Fionfion en boîte',
+      name: 'Fionfion en boÃ®te',
       price_cents: 2500,
       price: 25,
-      description: 'Le condiment indispensable pour relever vos plats, maintenant disponible à emporter.',
+      description: 'Le condiment indispensable pour relever vos plats, maintenant disponible Ã  emporter.',
       image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBYalNIh5Ki8YksOmg5XAat2R0RV03QZSBiUrL650VhE083cx17K2F5RSP1ezFwxP_yaIfYOF8DFQ-VRxYcN7aRQSCmD8rpqHM2In5jVzeiqNNOuhkcYTWJPlog4auaYQlU6Ke88Oi7l-wVgNzD5sfHbAZWMxofYlYR4WsOMfiGs8zW3VLEyGolEqsRCyahd2GiFnVw5A-mnYnJ6Qqx18vEi0-aigZXl4YUho9ZdUn-NcLINxUzYr-W8Q'
     };
     addToCart(promoDish);
@@ -110,11 +79,11 @@ const Home = () => {
         <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
           <h1 className="font-display font-bold text-3xl md:text-5xl lg:text-display-lg text-on-surface mb-md leading-tight">
             Les Saveurs de l'Afrique de l'Ouest, <br />
-            <span className="text-primary">au cœur du Maroc.</span>
+            <span className="text-primary">au cÅ“ur du Maroc.</span>
           </h1>
 
           <p className="font-body-lg text-body-lg text-on-surface-variant mb-lg max-w-2xl leading-relaxed">
-            Découvrez une cuisine authentique, vibrante et généreuse. Nos plats sont préparés avec amour, fusionnant héritage culinaire ouest-africain et fraîcheur locale.
+            DÃ©couvrez une cuisine authentique, vibrante et gÃ©nÃ©reuse. Nos plats sont prÃ©parÃ©s avec amour, fusionnant hÃ©ritage culinaire ouest-africain et fraÃ®cheur locale.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-sm w-full sm:w-auto justify-center">
@@ -187,7 +156,7 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Promotional Banner: Fionfion en boîte */}
+        {/* Promotional Banner: Fionfion en boÃ®te */}
         <section className="px-margin-mobile md:px-margin-desktop mb-16">
           <div className="bg-surface-container-high rounded-2xl overflow-hidden shadow-sm relative flex flex-col md:flex-row items-center border border-outline-variant/20">
             <div className="w-full md:w-1/2 p-8 md:p-12 z-10 flex flex-col items-start justify-center">
@@ -195,10 +164,10 @@ const Home = () => {
                 Nouveau
               </div>
               <h2 className="font-headline-sm md:font-headline-md text-headline-sm md:text-headline-md font-bold font-display text-on-surface mb-2">
-                Fionfion en boîte
+                Fionfion en boÃ®te
               </h2>
               <p className="font-body-md text-body-md text-on-surface-variant mb-6 leading-relaxed">
-                Le condiment indispensable pour relever vos plats, maintenant disponible à emporter.
+                Le condiment indispensable pour relever vos plats, maintenant disponible Ã  emporter.
               </p>
               <div className="flex items-center gap-4">
                 <span className="font-headline-sm text-headline-sm font-bold text-primary">
@@ -230,11 +199,11 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Testimonials: Ils ont adoré */}
+        {/* Testimonials: Ils ont adorÃ© */}
         <section className="px-margin-mobile md:px-margin-desktop mb-12">
           <div className="text-center mb-10">
             <h2 className="font-headline-sm md:font-headline-md text-headline-sm md:text-headline-md font-bold font-display text-on-surface">
-              Ils ont adoré
+              Ils ont adorÃ©
             </h2>
           </div>
 
@@ -250,11 +219,11 @@ const Home = () => {
                   <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                 </div>
                 <p className="font-body-md text-body-md text-on-surface-variant mb-4 italic">
-                  "Le meilleur Ayimolou que j'ai mangé au Maroc ! Les saveurs sont authentiques, on se croirait à Lomé."
+                  "Le meilleur Ayimolou que j'ai mangÃ© au Maroc ! Les saveurs sont authentiques, on se croirait Ã  LomÃ©."
                 </p>
               </div>
               <p className="font-label-md text-label-md text-on-surface font-semibold">
-                — Sarah T.
+                â€” Sarah T.
               </p>
             </div>
 
@@ -269,11 +238,11 @@ const Home = () => {
                   <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
                 </div>
                 <p className="font-body-md text-body-md text-on-surface-variant mb-4 italic">
-                  "Les pastels sont incroyablement croustillants et la sauce... un délice absolu. Service rapide sur WhatsApp."
+                  "Les pastels sont incroyablement croustillants et la sauce... un dÃ©lice absolu. Service rapide sur WhatsApp."
                 </p>
               </div>
               <p className="font-label-md text-label-md text-on-surface font-semibold">
-                — Youssef B.
+                â€” Youssef B.
               </p>
             </div>
 
@@ -288,11 +257,11 @@ const Home = () => {
                   <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>star_half</span>
                 </div>
                 <p className="font-body-md text-body-md text-on-surface-variant mb-4 italic">
-                  "Une belle découverte. Le riz au gras est généreux et parfumé. Parfait pour un repas réconfortant."
+                  "Une belle dÃ©couverte. Le riz au gras est gÃ©nÃ©reux et parfumÃ©. Parfait pour un repas rÃ©confortant."
                 </p>
               </div>
               <p className="font-label-md text-label-md text-on-surface font-semibold">
-                — Amina K.
+                â€” Amina K.
               </p>
             </div>
           </div>

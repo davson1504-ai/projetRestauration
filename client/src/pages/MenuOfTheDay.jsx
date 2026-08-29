@@ -1,54 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { menuAPI } from '../services/api';
 import { useCart } from '../context/CartContext';
 import DishCard from '../components/DishCard';
 import { formatPrice } from '../utils/format';
 
-const DEFAULT_TODAY_DISHES = [
-  {
-    id: 'motd-1',
-    name: 'Ayimolou Royal (Riz & Haricots)',
-    price_cents: 4500,
-    price: 45,
-    badge: 'Populaire',
-    category: 'Plats Chauds',
-    description: 'Riz aux haricots cuit à point, servi avec sauce tomate parfumée, œuf dur, piment noir fionfion et garniture.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCw1YMSBbClLyEykOhBOWhqAqFYLGk56g7K38ACFfEvzMNzkg4UNXuIPBY8-bkkYrnvZaLCMhiUbu7-sACOdnx_QGE9be8WEa-tdmMJwLnBgCyah9Jbp7q0UaTzGMNB7sEMrGxJaG9J3i388PaFex1bzGa5S5bYpreUk5hMSn7yUxjpyYU3fkIFISnCgYo8V9K5Rd1bp2vStOd_CXgZiIXszGW3_q4UehfoQf1eKz6-ly0QjNNxvjfgGQ',
-    options: [
-      { id: 'opt-1', name: 'Piment noir extra', price_cents: 500 },
-      { id: 'opt-2', name: 'Portion Aloko (Plantains)', price_cents: 1500 }
-    ]
-  },
-  {
-    id: 'motd-2',
-    name: 'Riz au gras au Poulet Mariné',
-    price_cents: 5000,
-    price: 50,
-    badge: 'Chef',
-    category: 'Plats Chauds',
-    description: 'Riz rouge mijoté aux arômes d\'Afrique de l\'Ouest, accompagné d\'un quart de poulet tendre et légumes frais.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDNWoreuy1ANVjl9CFhXChAS0sSG_qcr94lvrNEXtUMIcW8uLTBSmGoKn0gQtECvUSljfRy6W4yuwrmtVxbcGxrh0p-b-HkY_8jxzPJ1HwWD_NI47R4ibHMMoQi8MXEDHWgnMAnBZY_4lQXj-5CI61rOM7F7ytII6XGuCGUyqGMQi9Ol4HQUdr_MwgVbyANezk6qbDA00MgRwL0ehHme5xf5zw4HPkEj4uYYqDn9CF-z0F7J2UahOvShw',
-    options: [
-      { id: 'opt-3', name: 'Cuisse supplémentaire', price_cents: 2000 },
-      { id: 'opt-4', name: 'Sauce piquante', price_cents: 500 }
-    ]
-  },
-  {
-    id: 'motd-3',
-    name: 'Jus de Bissap Maison (33cl)',
-    price_cents: 1500,
-    price: 15,
-    badge: 'Frais',
-    category: 'Boissons',
-    description: 'Infusion rafraîchissante de fleurs d\'hibiscus biologiques, menthe et arôme de vanille.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCjGD-V06kApdTeD_tKN2f1tkv2Ak36pKbp-IrW2JUdDlaL_1vygmi521ViKPHfYqVGELviUKnILcyrm5ZFZbqEctKAJHUrER6gKq4UY74znlPI2iIMQAClv61_G9rdPZtREYsFhLnWoOqqkcbdh6qI-eTzw6sy_uQi3WRCnb2S-AhQeuAaAJNGx30WJley2YlVJANIS0hTqbc4D1nvUP_FsLThewZP1j-qNtupX3s5VbGqrYZaMyK00Q'
-  }
-];
 
 const MenuOfTheDay = () => {
   const [menu, setMenu] = useState({ date: new Date().toISOString(), dishes: [] });
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   // Customizer Modal state
@@ -118,16 +78,16 @@ const MenuOfTheDay = () => {
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <div className="inline-flex items-center gap-2 bg-primary-container/10 text-primary px-4 py-1.5 rounded-full font-label-md text-[13px] font-semibold mb-3">
             <span className="material-symbols-outlined text-[16px] text-secondary">stars</span>
-            Fraîcheur Quotidienne & Fait Maison
+            FraÃ®cheur Quotidienne & Fait Maison
           </div>
           <h1 className="font-display font-bold text-3xl md:text-5xl text-on-surface mb-3 tracking-tight">
             Menu du Jour
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant capitalize mb-2">
-            📅 {formattedDate}
+            ðŸ“… {formattedDate}
           </p>
           <p className="text-on-surface-variant/80 text-sm max-w-xl mx-auto">
-            Chaque matin, nos cuisiniers préparent avec soin une sélection exclusive de plats frais inspirés des meilleures recettes ouest-africaines.
+            Chaque matin, nos cuisiniers prÃ©parent avec soin une sÃ©lection exclusive de plats frais inspirÃ©s des meilleures recettes ouest-africaines.
           </p>
         </div>
 
@@ -146,10 +106,10 @@ const MenuOfTheDay = () => {
         <div className="bg-surface-container-high rounded-3xl p-8 md:p-12 border border-outline-variant/20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="font-display font-bold text-2xl md:text-3xl text-on-surface mb-2">
-              Envie de découvrir toute notre carte ?
+              Envie de dÃ©couvrir toute notre carte ?
             </h2>
             <p className="font-body-md text-on-surface-variant text-sm md:text-base">
-              Retrouvez l'ensemble de nos spécialités, snacks traditionnels et rafraîchissements sur notre carte complète.
+              Retrouvez l'ensemble de nos spÃ©cialitÃ©s, snacks traditionnels et rafraÃ®chissements sur notre carte complÃ¨te.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -230,7 +190,7 @@ const MenuOfTheDay = () => {
             {/* Quantity Selector */}
             <div className="mb-8 flex items-center justify-between pt-2 border-t border-outline-variant/20">
               <span className="font-label-md text-sm text-on-surface font-semibold">
-                Quantité :
+                QuantitÃ© :
               </span>
               <div className="flex items-center gap-3">
                 <button

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adminDishesAPI, dishesAPI } from '../../services/api';
 import { formatPrice } from '../../utils/format';
 

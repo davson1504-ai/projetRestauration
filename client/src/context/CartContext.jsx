@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState, useContext } from 'react';
+import { createContext, useEffect, useState, useContext } from 'react';
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'darna-delices.cart.v1';

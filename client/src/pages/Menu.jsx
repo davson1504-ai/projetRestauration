@@ -1,101 +1,19 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { dishesAPI } from '../services/api';
 import DishCard from '../components/DishCard';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../utils/format';
 
-const DEFAULT_DISHES = [
-  {
-    id: 'm-1',
-    name: 'Ayimolou',
-    price_cents: 4500,
-    price: 45,
-    badge: 'Populaire',
-    category: 'Plats Chauds',
-    description: 'Riz aux haricots parfumé, accompagné de sa sauce tomate épicée, piment noir et œuf.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCw1YMSBbClLyEykOhBOWhqAqFYLGk56g7K38ACFfEvzMNzkg4UNXuIPBY8-bkkYrnvZaLCMhiUbu7-sACOdnx_QGE9be8WEa-tdmMJwLnBgCyah9Jbp7q0UaTzGMNB7sEMrGxJaG9J3i388PaFex1bzGa5S5bYpreUk5hMSn7yUxjpyYU3fkIFISnCgYo8V9K5Rd1bp2vStOd_CXgZiIXszGW3_q4UehfoQf1eKz6-ly0QjNNxvjfgGQ',
-    options: [
-      { id: 'opt-1', name: 'Piment noir extra fort', price_cents: 500 },
-      { id: 'opt-2', name: 'Œuf dur supplémentaire', price_cents: 500 },
-      { id: 'opt-3', name: 'Portion de bananes plantains frites (Aloko)', price_cents: 1500 }
-    ]
-  },
-  {
-    id: 'm-2',
-    name: 'Riz au gras (Jollof Rice)',
-    price_cents: 5000,
-    price: 50,
-    category: 'Plats Chauds',
-    description: 'Riz mijoté dans un bouillon riche à la tomate et aux épices douces, avec poulet tendre.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDNWoreuy1ANVjl9CFhXChAS0sSG_qcr94lvrNEXtUMIcW8uLTBSmGoKn0gQtECvUSljfRy6W4yuwrmtVxbcGxrh0p-b-HkY_8jxzPJ1HwWD_NI47R4ibHMMoQi8MXEDHWgnMAnBZY_4lQXj-5CI61rOM7F7ytII6XGuCGUyqGMQi9Ol4HQUdr_MwgVbyANezk6qbDA00MgRwL0ehHme5xf5zw4HPkEj4uYYqDn9CF-z0F7J2UahOvShw',
-    options: [
-      { id: 'opt-4', name: 'Cuisse de poulet supplémentaire', price_cents: 2000 },
-      { id: 'opt-5', name: 'Sauce piquante maison', price_cents: 500 }
-    ]
-  },
-  {
-    id: 'm-3',
-    name: 'Pastels croustillants (x3)',
-    price_cents: 2500,
-    price: 25,
-    badge: 'Snack',
-    category: 'Snacks',
-    description: 'Beignets salés croustillants farcis au poisson ou à la viande, servis avec sauce piquante.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAAniyiyGyAyojUkvJ3XZCWAZBRstPrSvmgmbhJGeiucqMMEKfb50ZysBzcw1ZZoQCifbKDpNKcmhKEGopNI_e6UDs0eJgLTS7eHEitdB0nURtr7Esby8wwyg0Lt3ureQnh5hmB8GgqZnxd7HxekTKS1XQu5DPu4WuatScf31UBSwOh8S34hHNv-NPO-5ZUUdlvL2U5kytNjiIHwq5Ei1H1XYqxW7DspCZq1NMfbFzNqL35SAAbvUKyew',
-    options: [
-      { id: 'opt-6', name: 'Farce : Tout Poisson', price_cents: 0 },
-      { id: 'opt-7', name: 'Farce : Tout Viande', price_cents: 0 },
-      { id: 'opt-8', name: 'Sauce piment rouge double', price_cents: 500 }
-    ]
-  },
-  {
-    id: 'm-4',
-    name: 'Fionfion en boîte (Condiment)',
-    price_cents: 2500,
-    price: 25,
-    badge: 'Nouveau',
-    category: 'Snacks',
-    description: 'Le condiment noir traditionnel indispensable pour relever vos plats, maintenant en bocal à emporter.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBYalNIh5Ki8YksOmg5XAat2R0RV03QZSBiUrL650VhE083cx17K2F5RSP1ezFwxP_yaIfYOF8DFQ-VRxYcN7aRQSCmD8rpqHM2In5jVzeiqNNOuhkcYTWJPlog4auaYQlU6Ke88Oi7l-wVgNzD5sfHbAZWMxofYlYR4WsOMfiGs8zW3VLEyGolEqsRCyahd2GiFnVw5A-mnYnJ6Qqx18vEi0-aigZXl4YUho9ZdUn-NcLINxUzYr-W8Q'
-  },
-  {
-    id: 'm-5',
-    name: 'Poulet Braisé & Aloko',
-    price_cents: 6000,
-    price: 60,
-    category: 'Protéines',
-    description: 'Quart de poulet mariné aux épices du terroir, braisé au charbon et servi avec bananes frites.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDNWoreuy1ANVjl9CFhXChAS0sSG_qcr94lvrNEXtUMIcW8uLTBSmGoKn0gQtECvUSljfRy6W4yuwrmtVxbcGxrh0p-b-HkY_8jxzPJ1HwWD_NI47R4ibHMMoQi8MXEDHWgnMAnBZY_4lQXj-5CI61rOM7F7ytII6XGuCGUyqGMQi9Ol4HQUdr_MwgVbyANezk6qbDA00MgRwL0ehHme5xf5zw4HPkEj4uYYqDn9CF-z0F7J2UahOvShw'
-  },
-  {
-    id: 'm-6',
-    name: 'Jus de Bissap Maison (33cl)',
-    price_cents: 1500,
-    price: 15,
-    category: 'Boissons',
-    description: 'Infusion fraîche de fleurs d\'hibiscus, menthe fraîche et une touche de vanille naturelle.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCjGD-V06kApdTeD_tKN2f1tkv2Ak36pKbp-IrW2JUdDlaL_1vygmi521ViKPHfYqVGELviUKnILcyrm5ZFZbqEctKAJHUrER6gKq4UY74znlPI2iIMQAClv61_G9rdPZtREYsFhLnWoOqqkcbdh6qI-eTzw6sy_uQi3WRCnb2S-AhQeuAaAJNGx30WJley2YlVJANIS0hTqbc4D1nvUP_FsLThewZP1j-qNtupX3s5VbGqrYZaMyK00Q'
-  },
-  {
-    id: 'm-7',
-    name: 'Jus de Gingembre Pressé (33cl)',
-    price_cents: 1500,
-    price: 15,
-    category: 'Boissons',
-    description: 'Pur jus de gingembre frais tonifiant, adouci avec ananas et citron vert.',
-    image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCjGD-V06kApdTeD_tKN2f1tkv2Ak36pKbp-IrW2JUdDlaL_1vygmi521ViKPHfYqVGELviUKnILcyrm5ZFZbqEctKAJHUrER6gKq4UY74znlPI2iIMQAClv61_G9rdPZtREYsFhLnWoOqqkcbdh6qI-eTzw6sy_uQi3WRCnb2S-AhQeuAaAJNGx30WJley2YlVJANIS0hTqbc4D1nvUP_FsLThewZP1j-qNtupX3s5VbGqrYZaMyK00Q'
-  }
-];
 
-const CATEGORIES = ['Tous', 'Plats Chauds', 'Snacks', 'Protéines', 'Boissons'];
+const CATEGORIES = ['Tous', 'Plats Chauds', 'Snacks', 'ProtÃ©ines', 'Boissons'];
 
 const Menu = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'Tous';
 
   const [dishes, setDishes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
@@ -121,7 +39,7 @@ const Menu = () => {
         setDishes(response.data || []);
       } catch (error) {
         console.error('Erreur lors du chargement des plats:', error);
-        setError('Impossible de charger la carte. Veuillez réessayer.');
+        setError('Impossible de charger la carte. Veuillez rÃ©essayer.');
       } finally {
         setLoading(false);
       }
@@ -188,10 +106,10 @@ const Menu = () => {
             Authentique & Savoureux
           </span>
           <h1 className="font-display font-bold text-3xl md:text-5xl text-on-surface mb-3 tracking-tight">
-            Notre Carte &amp; Spécialités
+            Notre Carte &amp; SpÃ©cialitÃ©s
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-            Plongez dans les saveurs généreuses d'Afrique de l'Ouest : plats mijotés, sauces emblématiques et snacks croustillants.
+            Plongez dans les saveurs gÃ©nÃ©reuses d'Afrique de l'Ouest : plats mijotÃ©s, sauces emblÃ©matiques et snacks croustillants.
           </p>
         </div>
 
@@ -250,10 +168,10 @@ const Menu = () => {
               restaurant_menu
             </span>
             <p className="text-on-surface font-semibold text-lg mb-1">
-              Aucun plat trouvé
+              Aucun plat trouvÃ©
             </p>
             <p className="text-on-surface-variant text-sm mb-4">
-              Essayez de modifier votre recherche ou sélectionnez une autre catégorie.
+              Essayez de modifier votre recherche ou sÃ©lectionnez une autre catÃ©gorie.
             </p>
             <button
               onClick={() => {
@@ -262,7 +180,7 @@ const Menu = () => {
               }}
               className="btn-outline text-xs px-4 py-2"
             >
-              Réinitialiser les filtres
+              RÃ©initialiser les filtres
             </button>
           </div>
         ) : (
@@ -282,10 +200,10 @@ const Menu = () => {
           <div className="absolute inset-0 pointer-events-none bogolan-pattern opacity-10" />
           <div className="relative z-10 max-w-2xl">
             <h2 className="font-display font-bold text-2xl md:text-4xl text-on-surface mb-3">
-              Envie d'une commande personnalisée ?
+              Envie d'une commande personnalisÃ©e ?
             </h2>
             <p className="font-body-md text-on-surface-variant mb-6 leading-relaxed">
-              Pour les grands événements, plateaux traiteur ou demandes spéciales, contactez-nous directement sur WhatsApp pour un service sur-mesure.
+              Pour les grands Ã©vÃ©nements, plateaux traiteur ou demandes spÃ©ciales, contactez-nous directement sur WhatsApp pour un service sur-mesure.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/commander" className="btn-primary">
@@ -298,7 +216,7 @@ const Menu = () => {
                 className="btn-outline flex items-center justify-center gap-2"
               >
                 <span className="material-symbols-outlined text-tertiary text-[20px]">chat</span>
-                Écrire sur WhatsApp
+                Ã‰crire sur WhatsApp
               </a>
             </div>
           </div>
@@ -372,7 +290,7 @@ const Menu = () => {
             {/* Quantity Selector */}
             <div className="mb-8 flex items-center justify-between pt-2 border-t border-outline-variant/20">
               <span className="font-label-md text-sm text-on-surface font-semibold">
-                Quantité :
+                QuantitÃ© :
               </span>
               <div className="flex items-center gap-3">
                 <button

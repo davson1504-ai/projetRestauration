@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { formatPrice } from '../utils/format';
 import { getDishImageUrl, getPlaceholderImageUrl } from '../utils/images';
 import { useCart } from '../context/CartContext';

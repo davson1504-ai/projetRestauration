@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adminOrdersAPI } from '../../services/api';
 import { formatPrice } from '../../utils/format';
 import OrderStatusBadge from '../../components/OrderStatusBadge';
@@ -106,18 +106,6 @@ const Orders = () => {
       newSelected.add(orderId);
     }
     setSelectedOrders(newSelected);
-  };
-
-  const getStatusColor = (status) => {
-    const colors = {
-      pending: 'bg-[#FFF8E1] text-[#F57C00]',
-      confirmed: 'bg-[#E3F2FD] text-[#1976D2]',
-      preparing: 'bg-[#F3E5F5] text-[#7B1FA2]',
-      ready: 'bg-[#E8F5E9] text-[#388E3C]',
-      delivered: 'bg-[#E0F2F1] text-[#00796B]',
-      cancelled: 'bg-[#FFEBEE] text-[#C62828]'
-    };
-    return colors[status] || colors.pending;
   };
 
   const getTabCount = (tabKey) => {
