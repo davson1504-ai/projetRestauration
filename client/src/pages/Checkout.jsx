@@ -18,7 +18,7 @@ const CITIES = [
 
 const Checkout = () => {
   const { user } = useAuth();
-  const { cartItems, getTotal, clearCart } = useCart();
+  const { cartItems, getTotal, clearCart, removeFromCart, updateQuantity } = useCart();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -354,9 +354,38 @@ _Merci de bien vouloir confirmer la préparation et l'heure de livraison._`;
                         </div>
                       )}
                     </div>
-                    <span className="font-bold text-primary-container whitespace-nowrap ml-2">
-                      {formatPrice(item.unitPrice * item.quantity)}
-                    </span>
+                    <div className="ml-2 flex shrink-0 flex-col items-end gap-2">
+                      <span className="font-bold text-primary-container whitespace-nowrap">
+                        {formatPrice(item.unitPrice * item.quantity)}
+                      </span>
+                      <div className="flex items-center gap-1" aria-label={`Quantité de ${item.dish.name}`}>
+                        <button
+                          type="button"
+                          aria-label={`Diminuer la quantité de ${item.dish.name}`}
+                          onClick={() => updateQuantity(index, item.quantity - 1)}
+                          className="h-7 w-7 rounded-full border border-outline-variant/50 text-on-surface hover:bg-surface-variant"
+                        >
+                          −
+                        </button>
+                        <span className="min-w-5 text-center text-xs font-semibold">{item.quantity}</span>
+                        <button
+                          type="button"
+                          aria-label={`Augmenter la quantité de ${item.dish.name}`}
+                          onClick={() => updateQuantity(index, item.quantity + 1)}
+                          className="h-7 w-7 rounded-full border border-outline-variant/50 text-on-surface hover:bg-surface-variant"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Retirer ${item.dish.name} du panier`}
+                          onClick={() => removeFromCart(index)}
+                          className="ml-1 h-7 w-7 rounded-full text-error hover:bg-error-container"
+                        >
+                          <span className="material-symbols-outlined text-base">delete</span>
+                        </button>
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
