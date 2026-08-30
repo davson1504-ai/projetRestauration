@@ -5,6 +5,7 @@
   "main": "server.js",
   "type": "module",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "node --watch server.js",
     "start": "node server.js",
     "prisma:migrate": "prisma migrate dev",
